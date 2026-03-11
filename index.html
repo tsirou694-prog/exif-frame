@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Exif Frame">
+<title>Exif Frame · 照片水印</title>
+<script src="js/exifr.lite.umd.js"></script>
+<script src="js/heic2any.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@300;400;500&display=swap');
+:root{
+  --bg:#0e0e0e;--surface:#161616;--border:#252525;--accent:#c8a96e;
+  --text:#e8e4dc;--muted:#5a5a5a;--white:#fff;
+  --mono:'DM Mono',ui-monospace,'Cascadia Code','Source Code Pro',Menlo,Consolas,monospace;
+  --serif:'DM Serif Display',Georgia,'Times New Roman',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100dvh;overflow-x:hidden}
+header{position:sticky;top:0;z-index:60;background:rgba(14,14,14,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:12px}
+header h1{font-family:var(--serif);font-size:20px;font-weight:400;color:var(--white);letter-spacing:.02em}
+header small{font-size:10px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+.hdot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--border);transition:background .3s}
+.hdot.ready{background:var(--accent)}
+.page{display:grid;grid-template-columns:1fr}
+@media(min-width:780px){
+  .page{grid-template-columns:310px 1fr;min-height:calc(100dvh - 53px)}
+  .panel{border-right:1px solid var(--border);overflow-y:auto;max-height:calc(100dvh - 53px)}
+  .stage{position:sticky;top:53px;height:calc(100dvh - 53px);overflow:auto}
+}
+.panel{display:flex;flex-direction:column}
+.sec{border-bottom:1px solid var(--border);padding:18px 20px}
+.sec:last-child{border-bottom:none}
+.sec-lbl{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.upload-zone{border:1.5px dashed var(--border);border-radius:12px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s;text-align:center}
+.upload-zone:hover{border-color:var(--accent);background:rgba(200,169,110,.04)}
+.upload-zone.has-img{border-color:var(--accent);border-style:solid;background:rgba(200,169,110,.04);padding:14px 16px}
+.upload-zone input{display:none}
+.upload-ico{font-size:28px;opacity:.25;line-height:1}
+.upload-zone.has-img .upload-ico{opacity:.7}
+.upload-lbl{font-size:13px;color:var(--muted);line-height:1.5}
+.upload-fname{font-size:12px;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.upload-sub{font-size:10px;color:var(--muted);opacity:.5}
+.crop-btn-entry{display:none;width:100%;margin-top:10px;padding:11px;border:1.5px solid var(--border);border-radius:6px;background:transparent;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.crop-btn-entry.show{display:block}
+.crop-btn-entry:hover{border-color:var(--accent);color:var(--accent)}
+.style-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.style-btn{padding:12px 6px;border:1.5px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.04em;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:5px;text-transform:uppercase}
+.style-btn .ico{font-size:18px}
+.style-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.08)}
+.dots{display:flex;gap:9px;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:all .15s;flex-shrink:0}
+.dot.on{border-color:var(--white);transform:scale(1.12);box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer}
+.tog-row:last-child{border-bottom:none}
+.tog-lbl{font-size:13px;color:var(--text)}
+.tog-sw{width:42px;height:24px;background:var(--border);border-radius:12px;position:relative;transition:background .2s;flex-shrink:0}
+.tog-sw.on{background:var(--accent)}
+.tog-sw::after{content:'';position:absolute;width:16px;height:16px;background:var(--white);border-radius:50%;top:4px;left:4px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tog-sw.on::after{left:22px}
+.sl-row{display:flex;flex-direction:column}
+.sl-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.sl-item:last-child{border-bottom:none}
+.sl-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px}
+.sl-meta span{color:var(--accent)}
+input[type=range]{width:100%;-webkit-appearance:none;height:2px;background:var(--border);border-radius:1px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.sig-wrap{margin-top:4px;position:relative}
+.sig-input{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .15s}
+.sig-input:focus{border-color:var(--accent)}
+.sig-input::placeholder{color:var(--muted);opacity:.6}
+.exif-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);gap:12px;font-size:12px}
+.exif-item:last-child{border-bottom:none}
+.ek{color:var(--muted);flex-shrink:0}
+.ev{color:var(--text);text-align:right;word-break:break-all}
+.ev.hi{color:var(--accent)}
+.exif-empty{font-size:12px;color:var(--muted);padding:10px 0}
+.exif-warn{font-size:11px;color:#e8a87c;line-height:1.6;background:rgba(232,168,124,.06);border-radius:6px;padding:8px 10px;border:1px solid rgba(232,168,124,.15);margin-bottom:8px}
+.stage{display:flex;flex-direction:column;align-items:stretch;background:var(--bg);padding:24px 20px;gap:14px;position:relative}
+.stage::before{content:'';position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:44px 44px;opacity:.15;z-index:0}
+@media(min-width:780px){.stage{padding:32px;justify-content:center}}
+.cv-wrap{position:relative;z-index:1;border-radius:10px;overflow:hidden;box-shadow:0 16px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04)}
+.cv-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 24px;border-radius:10px;border:1px solid var(--border);position:relative;z-index:1}
+.cv-empty-ico{font-size:52px;opacity:.06}
+.cv-empty-txt{font-size:11px;color:var(--muted);letter-spacing:.1em}
+#out-canvas{display:block;width:100%;height:auto}
+.ios-hint{display:none;background:rgba(200,169,110,.08);border:1px solid rgba(200,169,110,.2);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--accent);text-align:center;line-height:1.7;position:relative;z-index:1}
+.ios-hint.show{display:block}
+.action-bar{display:flex;gap:10px;position:relative;z-index:1}
+.btn{flex:1;padding:15px 12px;border-radius:10px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .15s;border:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#0e0e0e;flex:3}
+.btn-primary:disabled{opacity:.28;cursor:not-allowed}
+.btn-secondary{background:transparent;color:var(--muted);border:1.5px solid var(--border);flex:1}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,10,10,.82);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.overlay.show{display:flex}
+.spin{width:34px;height:34px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay p{font-size:11px;color:var(--muted);letter-spacing:.12em;text-align:center;line-height:1.7}
+/* 裁切弹窗 */
+.crop-modal{display:none;position:fixed;inset:0;z-index:500;background:rgba(6,6,6,.97);flex-direction:column;align-items:stretch}
+.crop-modal.open{display:flex}
+.crop-topbar{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.crop-topbar h2{font-family:var(--mono);font-size:12px;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--text)}
+.crop-x{background:transparent;border:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1;padding:0 4px}
+.crop-x:hover{color:var(--text)}
+.crop-ratios{display:flex;gap:6px;padding:12px 20px;flex-wrap:wrap;flex-shrink:0;border-bottom:1px solid var(--border)}
+.ratio-btn{padding:6px 13px;border:1.5px solid var(--border);border-radius:4px;background:transparent;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.06em;cursor:pointer;transition:all .15s}
+.ratio-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.1)}
+.crop-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
+.crop-img-wrap{position:relative;display:inline-block;touch-action:none;user-select:none;-webkit-user-select:none}
+#crop-canvas{display:block}
+.crop-hint{font-size:10px;color:var(--muted);letter-spacing:.08em;padding:6px 20px;flex-shrink:0;text-align:center;opacity:.6}
+.crop-footer{padding:14px 20px;display:flex;gap:10px;flex-shrink:0;border-top:1px solid var(--border)}
+.cbtn{flex:1;padding:13px;border-radius:4px;font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;transition:all .15s;border:none}
+.cbtn-p{background:var(--accent);color:#0e0e0e;flex:3;font-weight:500}
+.cbtn-p:hover{background:#d4b87a}
+.cbtn-s{background:transparent;color:var(--muted);border:1.5px solid var(--border);flex:1}
+.cbtn-s:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exif Frame</h1>
+  <small>照片水印</small>
+  <div class="hdot" id="hdot"></div>
+</header>
+
+<div class="page">
+  <div class="panel">
+
+    <!-- 上传 -->
+    <div class="sec">
+      <div class="sec-lbl">选择照片</div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="image/*,.heic,.heif">
+        <div class="upload-ico" id="uploadIco">⬡</div>
+        <div class="upload-lbl" id="uploadLbl">点击选择照片</div>
+        <div class="upload-sub" id="uploadSub">JPG · HEIC · PNG · TIFF</div>
+      </div>
+      <button class="crop-btn-entry" id="cropEntryBtn">✂  裁切照片</button>
+    </div>
+
+    <!-- 样式：3 个 -->
+    <div class="sec">
+      <div class="sec-lbl">水印样式</div>
+      <div class="style-grid">
+        <button class="style-btn on" data-s="film">   <span class="ico">🎞</span>胶片</button>
+        <button class="style-btn"    data-s="gradient"><span class="ico">▤</span>渐变叠加</button>
+        <button class="style-btn"    data-s="polaroid"><span class="ico">⬜</span>拍立得</button>
+      </div>
+    </div>
+
+    <!-- 主题 -->
+    <div class="sec">
+      <div class="sec-lbl">颜色主题</div>
+      <div class="dots">
+        <div class="dot on" data-t="dark"   style="background:#1c1c1c;box-shadow:inset 0 0 0 1px #555" title="深色"></div>
+        <div class="dot"    data-t="cream"  style="background:#f5f0e8" title="奶油"></div>
+        <div class="dot"    data-t="gold"   style="background:#c8a96e" title="金色"></div>
+        <div class="dot"    data-t="silver" style="background:#9aa8b0" title="银色"></div>
+        <div class="dot"    data-t="wine"   style="background:#6b2d3e" title="酒红"></div>
+        <div class="dot"    data-t="forest" style="background:#2d4a3e" title="森林"></div>
+      </div>
+    </div>
+
+    <!-- 显示内容（去掉 GPS） -->
+    <div class="sec">
+      <div class="sec-lbl">显示内容</div>
+      <div class="tog-row" data-f="camera"><span class="tog-lbl">相机型号</span><div class="tog-sw on"></div></div>
+      <div class="tog-row" data-f="lens">  <span class="tog-lbl">镜头信息</span><div class="tog-sw on"></div></div>
+      <div class="tog-row" data-f="params"><span class="tog-lbl">快门 / 光圈 / ISO</span><div class="tog-sw on"></div></div>
+      <div class="tog-row" data-f="focal"> <span class="tog-lbl">焦距</span><div class="tog-sw on"></div></div>
+      <div class="tog-row" data-f="date">  <span class="tog-lbl">拍摄时间</span><div class="tog-sw on"></div></div>
+    </div>
+
+    <!-- 签名 + 调参 -->
+    <div class="sec">
+      <div class="sec-lbl">自定义签名</div>
+      <div class="sig-wrap">
+        <input class="sig-input" id="sigInput" type="text" maxlength="40" placeholder="© 你的名字 / @社交账号">
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-lbl">参数调整</div>
+      <div class="sl-row">
+        <div class="sl-item"><div class="sl-meta">水印区高度 <span id="vBarSize">18%</span></div><input type="range" id="sBarSize" min="10" max="35" value="18"></div>
+        <div class="sl-item"><div class="sl-meta">字体大小   <span id="vFontSize">100%</span></div><input type="range" id="sFontSize" min="60" max="160" value="100"></div>
+        <div class="sl-item"><div class="sl-meta">输出质量   <span id="vQuality">92%</span></div><input type="range" id="sQuality" min="60" max="100" value="92"></div>
+      </div>
+    </div>
+
+    <!-- EXIF 面板 -->
+    <div class="sec">
+      <div class="sec-lbl">识别到的 EXIF</div>
+      <div id="exifPanel"><div class="exif-empty">上传照片后显示</div></div>
+    </div>
+
+  </div><!-- /panel -->
+
+  <div class="stage">
+    <div class="cv-empty" id="cvEmpty">
+      <div class="cv-empty-ico">◈</div>
+      <div class="cv-empty-txt">上传照片以预览水印效果</div>
+    </div>
+    <div class="cv-wrap" id="cvWrap" style="display:none">
+      <canvas id="out-canvas"></canvas>
+    </div>
+    <div class="ios-hint" id="iosHint">
+      📱 长按上方图片 → 「存储到照片」即可保存<br>
+      <span style="opacity:.6;font-size:10px">或点击下方按钮尝试下载</span>
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-secondary" id="changeBtn">换图</button>
+      <button class="btn btn-primary"   id="exportBtn" disabled>保存水印照片</button>
+    </div>
+  </div>
+</div><!-- /page -->
+
+<!-- 裁切弹窗 -->
+<div class="crop-modal" id="cropModal">
+  <div class="crop-topbar">
+    <h2>✂  裁切照片</h2>
+    <button class="crop-x" id="cropClose">&#x2715;</button>
+  </div>
+  <div class="crop-ratios">
+    <button class="ratio-btn on" data-ratio="free">自由</button>
+    <button class="ratio-btn" data-ratio="1:1">1 : 1</button>
+    <button class="ratio-btn" data-ratio="4:3">4 : 3</button>
+    <button class="ratio-btn" data-ratio="3:2">3 : 2</button>
+    <button class="ratio-btn" data-ratio="16:9">16 : 9</button>
+    <button class="ratio-btn" data-ratio="2:3">2 : 3 竖</button>
+    <button class="ratio-btn" data-ratio="9:16">9 : 16 竖</button>
+  </div>
+  <div class="crop-stage" id="cropStage">
+    <div class="crop-img-wrap" id="cropImgWrap">
+      <canvas id="crop-canvas"></canvas>
+    </div>
+  </div>
+  <div class="crop-hint">拖动选区移动 · 拖动四角调整大小（锁定比例时等比缩放）</div>
+  <div class="crop-footer">
+    <button class="cbtn cbtn-s" id="cropReset">重置</button>
+    <button class="cbtn cbtn-p" id="cropConfirm">确认裁切</button>
+  </div>
+</div>
+
+<!-- 加载遮罩 -->
+<div class="overlay" id="overlay">
+  <div class="spin"></div>
+  <p id="overlayTxt">读取 EXIF · 渲染中…</p>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   品牌排版色彩表（规避版权，用颜色+字重传达品牌识别感）
+══════════════════════════════════════════════════════ */
+const BRAND_STYLES = {
+  canon:      { color:'#E02020', weight:700 },
+  nikon:      { color:'#DDCC22', weight:700 },
+  sony:       { color:'#CCCCCC', weight:400 },
+  fujifilm:   { color:'#3DAD4A', weight:700 },
+  leica:      { color:'#CC0000', weight:400 },
+  hasselblad: { color:'#D4A843', weight:700 },
+  olympus:    { color:'#0077CC', weight:700 },
+  panasonic:  { color:'#0077CC', weight:400 },
+  ricoh:      { color:'#E05A1E', weight:700 },
+  pentax:     { color:'#007ACC', weight:700 },
+  apple:      { color:'#AAAAAA', weight:300 },
+  dji:        { color:'#1A9EDB', weight:700 },
+  sigma:      { color:'#999999', weight:400 },
+  zeiss:      { color:'#4488BB', weight:700 },
+  gopro:      { color:'#00ADEF', weight:700 },
+};
+
+function getBrandStyle(camera) {
+  if (!camera) return null;
+  const lower = camera.toLowerCase();
+  for (const [key, style] of Object.entries(BRAND_STYLES)) {
+    if (lower.startsWith(key)) return style;
+  }
+  return null;
+}
+
+/* ══════════════════════════════════════════════════════
+   全局状态
+══════════════════════════════════════════════════════ */
+const S = {
+  img:       null,   // 渲染用（大图时为降采样版）
+  origImg:   null,   // 原图 / HEIC 转换后（导出用）
+  exif:      {},
+  filename:  '',
+  style:     'film',
+  theme:     'dark',
+  fields:    { camera:true, lens:true, params:true, focal:true, date:true },
+  barSize:   18,
+  fontSize:  100,
+  quality:   92,
+  signature: ''
+};
+
+const THEMES = {
+  dark:   { bg:'#1a1a1a', text:'#e8e4dc', accent:'#c8a96e', sub:'#777',                  logo:'#c8a96e' },
+  cream:  { bg:'#f5f0e8', text:'#1a1a1a', accent:'#8b6a3e', sub:'#9a8a7a',               logo:'#8b6a3e' },
+  gold:   { bg:'#c8a96e', text:'#1a1a1a', accent:'#fff',    sub:'rgba(0,0,0,.45)',        logo:'#1a1a1a' },
+  silver: { bg:'#9aa8b0', text:'#1a1a1a', accent:'#fff',    sub:'rgba(0,0,0,.38)',        logo:'#1a1a1a' },
+  wine:   { bg:'#6b2d3e', text:'#f5eeea', accent:'#e8b4a0', sub:'rgba(255,255,255,.45)',  logo:'#e8b4a0' },
+  forest: { bg:'#2d4a3e', text:'#e8f0ec', accent:'#9dc4b0', sub:'rgba(255,255,255,.45)', logo:'#9dc4b0' }
+};
+
+const isIOS      = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const PREVIEW_MAX = 3000;
+
+/* ══════════════════════════════════════════════════════
+   工具函数
+══════════════════════════════════════════════════════ */
+function debounce(fn, ms) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+
+const FONT_STACK = "'DM Mono',ui-monospace,'Cascadia Code','Source Code Pro',Menlo,Consolas,monospace";
+function fontStr(size, weight) { return `${weight||400} ${size}px ${FONT_STACK}`; }
+
+function setOverlayTxt(html) { document.getElementById('overlayTxt').innerHTML = html; }
+
+/* ══════════════════════════════════════════════════════
+   localStorage 预设保存 / 恢复
+══════════════════════════════════════════════════════ */
+function savePreset() {
+  try {
+    localStorage.setItem('ef_style',     S.style);
+    localStorage.setItem('ef_theme',     S.theme);
+    localStorage.setItem('ef_fields',    JSON.stringify(S.fields));
+    localStorage.setItem('ef_barSize',   S.barSize);
+    localStorage.setItem('ef_fontSize',  S.fontSize);
+    localStorage.setItem('ef_quality',   S.quality);
+    localStorage.setItem('ef_signature', S.signature);
+  } catch(_) {}
+}
+
+function loadPreset() {
+  try {
+    const style = localStorage.getItem('ef_style');
+    const theme = localStorage.getItem('ef_theme');
+    const fields = localStorage.getItem('ef_fields');
+    const barSize   = localStorage.getItem('ef_barSize');
+    const fontSize  = localStorage.getItem('ef_fontSize');
+    const quality   = localStorage.getItem('ef_quality');
+    const signature = localStorage.getItem('ef_signature');
+
+    if (style && ['film','gradient','polaroid'].includes(style)) {
+      S.style = style;
+      document.querySelectorAll('.style-btn').forEach(b =>
+        b.classList.toggle('on', b.dataset.s === style));
+    }
+    if (theme && THEMES[theme]) {
+      S.theme = theme;
+      document.querySelectorAll('.dot').forEach(d =>
+        d.classList.toggle('on', d.dataset.t === theme));
+    }
+    if (fields) {
+      const f = JSON.parse(fields);
+      // 只恢复已知字段，忽略旧版中可能存在的 gps 字段
+      ['camera','lens','params','focal','date'].forEach(k => {
+        if (k in f) {
+          S.fields[k] = f[k];
+          const row = document.querySelector(`.tog-row[data-f="${k}"] .tog-sw`);
+          if (row) row.classList.toggle('on', f[k]);
+        }
+      });
+    }
+    if (barSize)  { S.barSize  = +barSize;  document.getElementById('sBarSize').value  = barSize;  document.getElementById('vBarSize').textContent  = barSize+'%';  }
+    if (fontSize) { S.fontSize = +fontSize; document.getElementById('sFontSize').value = fontSize; document.getElementById('vFontSize').textContent = fontSize+'%'; }
+    if (quality)  { S.quality  = +quality;  document.getElementById('sQuality').value  = quality;  document.getElementById('vQuality').textContent  = quality+'%';  }
+    if (signature !== null) {
+      S.signature = signature;
+      document.getElementById('sigInput').value = signature;
+    }
+  } catch(_) {}
+}
+
+/* ══════════════════════════════════════════════════════
+   EXIF 解析
+══════════════════════════════════════════════════════ */
+async function parseExif(file) {
+  try {
+    const t = await exifr.parse(file) || {};
+    const d = {};
+
+    const make  = (t.Make  || '').trim();
+    const model = (t.Model || '').trim();
+    if (make && model) {
+      d.camera = model.toLowerCase().startsWith(make.toLowerCase()) ? model : `${make} ${model}`;
+    } else {
+      d.camera = make || model || '';
+    }
+    // 保存原始 make 供品牌识别使用
+    d.make = make;
+
+    d.lens = (t.LensModel || t.Lens || '').trim();
+
+    if (t.ExposureTime) {
+      const et = t.ExposureTime;
+      d.shutter = et >= 1 ? `${et}s` : `1/${Math.round(1/et)}s`;
+    }
+    if (t.FNumber)    d.aperture = `f/${Number(t.FNumber).toFixed(1).replace(/\.0$/,'')}`;
+    if (t.ISO)        d.iso  = `ISO ${t.ISO}`;
+    if (t.FocalLength) d.focal = `${t.FocalLength}mm`;
+
+    if (t.DateTimeOriginal instanceof Date && !isNaN(t.DateTimeOriginal)) {
+      const dt = t.DateTimeOriginal;
+      d.date = `${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}/${String(dt.getDate()).padStart(2,'0')}`;
+      d.time = `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+    }
+
+    if (t.latitude != null && t.longitude != null) {
+      const lat = t.latitude, lon = t.longitude;
+      d.gps = `${Math.abs(lat).toFixed(4)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(4)}°${lon>=0?'E':'W'}`;
+    }
+
+    return d;
+  } catch(err) {
+    console.warn('EXIF 读取失败:', err);
+    return {};
+  }
+}
+
+function renderExifPanel(exif, fileExt) {
+  const rows = [
+    { k:'相机', v:exif.camera, hi:1 }, { k:'镜头', v:exif.lens },
+    { k:'快门', v:exif.shutter, hi:1 },{ k:'光圈', v:exif.aperture, hi:1 },
+    { k:'ISO',  v:exif.iso, hi:1 },    { k:'焦距', v:exif.focal },
+    { k:'日期', v:exif.date },         { k:'时间', v:exif.time }
+  ].filter(r => r.v);
+
+  const el = document.getElementById('exifPanel');
+  const isJpeg = /jpe?g/i.test(fileExt || '');
+  const warn = (!isJpeg && !rows.length)
+    ? `<div class="exif-warn">⚠ ${fileExt} 格式可能不含 EXIF，建议使用原始 JPG 文件。</div>` : '';
+
+  el.innerHTML = warn + (rows.length
+    ? rows.map(r=>`<div class="exif-item"><span class="ek">${r.k}</span><span class="ev${r.hi?' hi':''}">${r.v}</span></div>`).join('')
+    : '<div class="exif-empty">未读取到 EXIF 信息</div>');
+}
+
+/* ══════════════════════════════════════════════════════
+   主渲染（防抖 60ms）
+══════════════════════════════════════════════════════ */
+function _render() {
+  if (!S.img) return;
+  const cv  = document.getElementById('out-canvas');
+  const ctx = cv.getContext('2d');
+  const img = S.img;
+  const e = S.exif, th = THEMES[S.theme], f = S.fields;
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const B = Math.max(W, H) * 0.018 * (S.fontSize / 100);
+  const barR = S.barSize / 100;
+  const pad2 = Math.round(W * 0.02);
+
+  let CW = W, TH = H;
+  if (S.style === 'polaroid') { CW = W + pad2*2; TH = H + pad2 + Math.round(H*barR) + pad2; }
+  else if (S.style === 'film'){ TH = H + Math.round(H*barR); }
+  // gradient：画布不扩展，叠在照片上
+
+  cv.width = CW; cv.height = TH;
+
+  const ox = S.style === 'polaroid' ? pad2 : 0;
+  const oy = S.style === 'polaroid' ? pad2 : 0;
+
+  if (S.style === 'polaroid') { ctx.fillStyle = th.bg; ctx.fillRect(0, 0, CW, TH); }
+  ctx.drawImage(img, ox, oy, W, H);
+
+  if (S.style === 'film')     drawFilm(ctx, W, H, TH, CW, th, e, f, B);
+  if (S.style === 'gradient') drawGradient(ctx, W, H, th, e, f, B);
+  if (S.style === 'polaroid') drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, ox, oy);
+
+  document.getElementById('cvEmpty').style.display = 'none';
+  document.getElementById('cvWrap').style.display  = 'block';
+  if (isIOS) document.getElementById('iosHint').classList.add('show');
+}
+const render = debounce(_render, 60);
+
+/* ══════════════════════════════════════════════════════
+   绘制：胶片边框（两栏式 + 品牌色）
+   左栏：品牌名（品牌色）+ 型号 + 参数连排
+   右栏：日期时间 + 签名（靠右）
+   中间自然留白，不再硬分三列
+══════════════════════════════════════════════════════ */
+function drawFilm(ctx, W, H, TH, CW, th, e, f, B) {
+  const bH  = TH - H;
+  const bY  = H;
+  const pad = W * 0.04;
+
+  ctx.fillStyle = th.bg;
+  ctx.fillRect(0, bY, CW, bH);
+  // 顶部金线
+  ctx.fillStyle = th.accent;
+  ctx.fillRect(0, bY, CW, 1.5);
+
+  ctx.textBaseline = 'middle';
+  const midY = bY + bH / 2;
+
+  /* ── 左栏 ── */
+  let xL = pad;
+
+  if (f.camera && e.camera) {
+    const brand = getBrandStyle(e.camera);
+    const brandColor  = brand ? brand.color  : th.logo;
+    const brandWeight = brand ? brand.weight : 700;
+
+    // 品牌名（大字，品牌色）
+    const parts    = e.camera.split(' ');
+    const brandTxt = parts[0].toUpperCase();
+    const modelTxt = parts.slice(1).join(' ');
+
+    ctx.font      = fontStr(B * 1.45, brandWeight);
+    ctx.fillStyle = brandColor;
+    ctx.textAlign = 'left';
+
+    if (modelTxt) {
+      // 品牌名在上，型号在下，垂直错开
+      ctx.fillText(brandTxt, xL, midY - B * 0.55);
+      ctx.font      = fontStr(B * 0.82, 300);
+      ctx.fillStyle = th.sub;
+      ctx.fillText(modelTxt, xL, midY + B * 0.82);
+    } else {
+      ctx.fillText(brandTxt, xL, midY);
+    }
+
+    // 测量品牌名宽度作为间距基准
+    ctx.font = fontStr(B * 1.45, brandWeight);
+    xL += ctx.measureText(brandTxt).width + B * 1.6;
+  }
+
+  // 拍摄参数紧跟品牌右侧，垂直居中
+  if (f.params && (e.shutter || e.aperture || e.iso)) {
+    const ps = [e.shutter, e.aperture, e.iso, (f.focal && e.focal) ? e.focal : null].filter(Boolean);
+    const sep = '  ';
+    ctx.font = fontStr(B * 0.88, 400);
+    ctx.fillStyle = th.text;
+    ctx.textAlign = 'left';
+    ctx.fillText(ps.join(sep), xL, midY);
+  } else if (f.focal && e.focal) {
+    ctx.font = fontStr(B * 0.88, 400);
+    ctx.fillStyle = th.accent;
+    ctx.textAlign = 'left';
+    ctx.fillText(e.focal, xL, midY);
+  }
+
+  /* ── 右栏 ── */
+  let xR = CW - pad;
+  ctx.textAlign = 'right';
+
+  // 签名（最右，最显眼位置）
+  const sig = S.signature.trim();
+  if (sig) {
+    ctx.font = fontStr(B * 0.82, 400);
+    ctx.fillStyle = th.accent;
+    if (e.date || e.time) {
+      ctx.fillText(sig, xR, midY + B * 0.82);
+    } else {
+      ctx.fillText(sig, xR, midY);
+    }
+  }
+
+  // 日期时间
+  if (f.date && (e.date || e.time)) {
+    if (e.date) {
+      ctx.font      = fontStr(B * 0.88, 400);
+      ctx.fillStyle = th.text;
+      ctx.fillText(e.date, xR, sig ? midY - B * 0.55 : midY);
+    }
+    if (e.time && !sig) {
+      ctx.font      = fontStr(B * 0.75, 300);
+      ctx.fillStyle = th.sub;
+      ctx.fillText(e.time, xR, midY + B * 0.82);
+    }
+  }
+
+  // 镜头信息（仅当无日期时显示，避免右栏过挤）
+  if (f.lens && e.lens && !f.date) {
+    ctx.font      = fontStr(B * 0.78, 300);
+    ctx.fillStyle = th.sub;
+    ctx.fillText(e.lens, xR, midY);
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   绘制：渐变叠加（不扩展画布，叠在照片底部）
+   底部渐变遮罩 → 文字浮于照片上，保留完整构图
+══════════════════════════════════════════════════════ */
+function drawGradient(ctx, W, H, th, e, f, B) {
+  const gradH = Math.round(H * (S.barSize / 100) * 1.8);
+  const gradY = H - gradH;
+  const pad   = W * 0.04;
+
+  // 渐变：透明 → 半透明黑（与主题无关，始终深色，保证可读性）
+  const grad = ctx.createLinearGradient(0, gradY, 0, H);
+  grad.addColorStop(0,   'rgba(0,0,0,0)');
+  grad.addColorStop(0.4, 'rgba(0,0,0,0.35)');
+  grad.addColorStop(1,   'rgba(0,0,0,0.72)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, gradY, W, gradH);
+
+  // 渐变模式文字颜色固定为白色系，不受主题影响
+  const textC   = 'rgba(255,255,255,0.95)';
+  const subC    = 'rgba(255,255,255,0.60)';
+  const accentC = 'rgba(255,255,255,0.85)';
+
+  ctx.textBaseline = 'middle';
+
+  /* 左下：品牌名（品牌色但亮化以适应暗背景） + 参数 */
+  let xL = pad;
+  const botY = H - gradH * 0.28; // 文字主行 y
+  const topY = H - gradH * 0.58; // 次行 y（品牌名上方的型号行）
+
+  if (f.camera && e.camera) {
+    const brand       = getBrandStyle(e.camera);
+    // 渐变背景上品牌色适当提亮（与 bg 无关，统一用亮色）
+    const brandColor  = brand ? brand.color : accentC;
+    const brandWeight = brand ? brand.weight : 700;
+    const parts    = e.camera.split(' ');
+    const brandTxt = parts[0].toUpperCase();
+    const modelTxt = parts.slice(1).join(' ');
+
+    ctx.font      = fontStr(B * 1.3, brandWeight);
+    ctx.fillStyle = brandColor;
+    ctx.textAlign = 'left';
+    ctx.fillText(brandTxt, xL, botY);
+    xL += ctx.measureText(brandTxt).width + B * 1.4;
+
+    if (modelTxt) {
+      ctx.font      = fontStr(B * 0.78, 300);
+      ctx.fillStyle = subC;
+      ctx.fillText(modelTxt, pad, topY);
+    }
+  }
+
+  if (f.params && (e.shutter || e.aperture || e.iso)) {
+    const ps = [e.shutter, e.aperture, e.iso, (f.focal && e.focal) ? e.focal : null].filter(Boolean);
+    ctx.font      = fontStr(B * 0.82, 400);
+    ctx.fillStyle = textC;
+    ctx.textAlign = 'left';
+    ctx.fillText(ps.join('  '), xL, botY);
+  }
+
+  /* 右下：日期 + 签名 */
+  let xR = W - pad;
+  ctx.textAlign = 'right';
+
+  const sig = S.signature.trim();
+  if (sig) {
+    ctx.font      = fontStr(B * 0.82, 400);
+    ctx.fillStyle = accentC;
+    ctx.fillText(sig, xR, f.date && e.date ? topY : botY);
+  }
+  if (f.date && e.date) {
+    ctx.font      = fontStr(B * 0.82, 400);
+    ctx.fillStyle = textC;
+    const ds = e.date + (e.time ? '  ' + e.time : '');
+    ctx.fillText(ds, xR, botY);
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   绘制：拍立得
+══════════════════════════════════════════════════════ */
+function drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, ox, oy) {
+  const bY  = oy + H;
+  const bH2 = TH - bY;
+  const cx  = CW / 2;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign    = 'center';
+
+  const lines = [];
+  if (f.camera && e.camera) {
+    const brand = getBrandStyle(e.camera);
+    lines.push({
+      text:   e.camera.toUpperCase(),
+      size:   B * 1.1,
+      weight: brand ? brand.weight : 700,
+      color:  brand ? brand.color  : th.logo
+    });
+  }
+  if (f.params) {
+    const p = [e.shutter, e.aperture, e.iso, (f.focal && e.focal) ? e.focal : null].filter(Boolean);
+    if (p.length) lines.push({ text:p.join('   '), size:B*0.8,  weight:300, color:th.sub });
+  }
+  if (f.date && e.date)
+    lines.push({ text:e.date+(e.time?'  '+e.time:''), size:B*0.75, weight:300, color:th.accent });
+  const sig = S.signature.trim();
+  if (sig)
+    lines.push({ text:sig, size:B*0.75, weight:400, color:th.accent });
+
+  if (lines.length > 0) {
+    const lineH  = B * 1.5;
+    const totalH = lines.length * lineH;
+    const startY = bY + (bH2 - totalH) / 2 + lineH / 2;
+    lines.forEach((ln, i) => {
+      ctx.font      = fontStr(ln.size, ln.weight);
+      ctx.fillStyle = ln.color;
+      ctx.fillText(ln.text, cx, startY + i * lineH);
+    });
+  }
+
+  ctx.fillStyle   = th.accent;
+  ctx.globalAlpha = 0.45;
+  ctx.fillRect(ox, bY, W, 1);
+  ctx.globalAlpha = 1;
+}
+
+/* ══════════════════════════════════════════════════════
+   文件处理
+══════════════════════════════════════════════════════ */
+async function handleFile(file) {
+  document.getElementById('overlay').classList.add('show');
+  setOverlayTxt('读取 EXIF · 渲染中…');
+  S.filename = file.name.replace(/\.[^.]+$/, '');
+  const fileExt = file.name.split('.').pop().toUpperCase();
+
+  try {
+    S.exif = await parseExif(file);
+    renderExifPanel(S.exif, fileExt);
+
+    let renderFile = file;
+    const isHeic = /heic|heif/i.test(fileExt) || file.type === 'image/heic' || file.type === 'image/heif';
+    if (isHeic && typeof heic2any !== 'undefined') {
+      setOverlayTxt('正在转换 HEIC 格式…<br><span style="font-size:10px;opacity:.6">可能需要几秒钟</span>');
+      const converted = await heic2any({ blob:file, toType:'image/jpeg', quality:0.95 });
+      renderFile = Array.isArray(converted) ? converted[0] : converted;
+    }
+
+    const url = URL.createObjectURL(renderFile);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      S.origImg = img;
+      if (img.naturalWidth > PREVIEW_MAX || img.naturalHeight > PREVIEW_MAX) {
+        const sc  = PREVIEW_MAX / Math.max(img.naturalWidth, img.naturalHeight);
+        const tmp = document.createElement('canvas');
+        tmp.width  = Math.round(img.naturalWidth  * sc);
+        tmp.height = Math.round(img.naturalHeight * sc);
+        tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
+        const preview = new Image();
+        preview.onload = () => { S.img = preview; _render(); afterLoad(file); };
+        preview.src = tmp.toDataURL('image/jpeg', 0.92);
+      } else {
+        S.img = img;
+        _render();
+        afterLoad(file);
+      }
+    };
+    img.onerror = () => {
+      document.getElementById('overlay').classList.remove('show');
+      alert('图片加载失败，请尝试其他格式');
+    };
+    img.src = url;
+  } catch(err) {
+    document.getElementById('overlay').classList.remove('show');
+    console.error('文件处理失败:', err);
+    alert('处理失败，请检查文件格式');
+  }
+}
+
+function afterLoad(file) {
+  document.getElementById('exportBtn').disabled = false;
+  document.getElementById('hdot').classList.add('ready');
+  document.getElementById('uploadZone').classList.add('has-img');
+  document.getElementById('uploadIco').textContent = '✓';
+  document.getElementById('uploadLbl').innerHTML =
+    `<span class="upload-fname">${file.name.length>28 ? file.name.slice(0,26)+'…' : file.name}</span>`;
+  document.getElementById('uploadSub').textContent = '点击重新选择';
+  document.getElementById('cropEntryBtn').classList.add('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* ══════════════════════════════════════════════════════
+   导出
+══════════════════════════════════════════════════════ */
+function doExport() {
+  const exportImg = S.origImg || S.img;
+  if (!exportImg) return;
+  const prevImg = S.img;
+  S.img = exportImg;
+  _render();
+  const dataUrl = document.getElementById('out-canvas').toDataURL('image/jpeg', S.quality/100);
+  S.img = prevImg;
+  _render();
+  const a = document.createElement('a');
+  a.download = S.filename + '_watermark.jpg';
+  a.href = dataUrl;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  if (isIOS) document.getElementById('iosHint').classList.add('show');
+}
+
+/* ══════════════════════════════════════════════════════
+   裁切
+══════════════════════════════════════════════════════ */
+const CROP = {
+  ratio:'free', scale:1, dW:0, dH:0, bx:0, by:0, bw:0, bh:0,
+  mode:null, sx:0, sy:0, sbx:0, sby:0, sbw:0, sbh:0
+};
+const HIT = 22;
+
+function openCropModal() {
+  if (!S.img) return;
+  document.getElementById('cropModal').classList.add('open');
+  requestAnimationFrame(() => {
+    const stage = document.getElementById('cropStage');
+    const cv    = document.getElementById('crop-canvas');
+    const sc    = Math.min((stage.clientWidth-32)/S.img.naturalWidth, (stage.clientHeight-32)/S.img.naturalHeight, 1);
+    CROP.scale=sc; CROP.dW=Math.round(S.img.naturalWidth*sc); CROP.dH=Math.round(S.img.naturalHeight*sc);
+    cv.width=CROP.dW; cv.height=CROP.dH; cv.style.width=CROP.dW+'px'; cv.style.height=CROP.dH+'px';
+    CROP.ratio='free';
+    document.querySelectorAll('.ratio-btn').forEach(b=>b.classList.toggle('on',b.dataset.ratio==='free'));
+    resetCropBox(); drawCropOverlay();
+  });
+}
+
+function resetCropBox() { CROP.bx=0;CROP.by=0;CROP.bw=CROP.dW;CROP.bh=CROP.dH;applyRatio(); }
+
+function applyRatio() {
+  if (CROP.ratio==='free') { CROP.bx=0;CROP.by=0;CROP.bw=CROP.dW;CROP.bh=CROP.dH;return; }
+  const [rw,rh]=CROP.ratio.split(':').map(Number);
+  let bw=CROP.dW, bh=Math.round(bw*rh/rw);
+  if (bh>CROP.dH) { bh=CROP.dH; bw=Math.round(bh*rw/rh); }
+  CROP.bx=Math.round((CROP.dW-bw)/2); CROP.by=Math.round((CROP.dH-bh)/2); CROP.bw=bw; CROP.bh=bh;
+}
+
+function clampBox() {
+  CROP.bw=Math.max(40,Math.min(CROP.bw,CROP.dW)); CROP.bh=Math.max(40,Math.min(CROP.bh,CROP.dH));
+  CROP.bx=Math.max(0,Math.min(CROP.bx,CROP.dW-CROP.bw)); CROP.by=Math.max(0,Math.min(CROP.by,CROP.dH-CROP.bh));
+}
+
+function drawCropOverlay() {
+  const cv=document.getElementById('crop-canvas'), ctx=cv.getContext('2d');
+  ctx.drawImage(S.img,0,0,CROP.dW,CROP.dH);
+  ctx.fillStyle='rgba(0,0,0,.52)'; ctx.fillRect(0,0,CROP.dW,CROP.dH);
+  ctx.clearRect(CROP.bx,CROP.by,CROP.bw,CROP.bh);
+  ctx.drawImage(S.img, Math.round(CROP.bx/CROP.scale),Math.round(CROP.by/CROP.scale),
+    Math.round(CROP.bw/CROP.scale),Math.round(CROP.bh/CROP.scale), CROP.bx,CROP.by,CROP.bw,CROP.bh);
+  ctx.strokeStyle='#c8a96e'; ctx.lineWidth=2; ctx.strokeRect(CROP.bx,CROP.by,CROP.bw,CROP.bh);
+  ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=0.8;
+  for(let i=1;i<3;i++){
+    const gx=CROP.bx+CROP.bw*i/3, gy=CROP.by+CROP.bh*i/3;
+    ctx.beginPath();ctx.moveTo(gx,CROP.by);ctx.lineTo(gx,CROP.by+CROP.bh);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(CROP.bx,gy);ctx.lineTo(CROP.bx+CROP.bw,gy);ctx.stroke();
+  }
+  const cs=16; ctx.strokeStyle='#c8a96e'; ctx.lineWidth=3;
+  [[CROP.bx,CROP.by,1,1],[CROP.bx+CROP.bw,CROP.by,-1,1],
+   [CROP.bx,CROP.by+CROP.bh,1,-1],[CROP.bx+CROP.bw,CROP.by+CROP.bh,-1,-1]
+  ].forEach(([x,y,dx,dy])=>{ctx.beginPath();ctx.moveTo(x+dx*cs,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*cs);ctx.stroke();});
+}
+
+function getHitMode(x,y) {
+  const {bx,by,bw,bh}=CROP;
+  if(Math.abs(x-bx)<HIT    &&Math.abs(y-by)<HIT)    return 'tl';
+  if(Math.abs(x-bx-bw)<HIT &&Math.abs(y-by)<HIT)    return 'tr';
+  if(Math.abs(x-bx)<HIT    &&Math.abs(y-by-bh)<HIT) return 'bl';
+  if(Math.abs(x-bx-bw)<HIT &&Math.abs(y-by-bh)<HIT) return 'br';
+  if(x>bx&&x<bx+bw&&y>by&&y<by+bh) return 'move';
+  return null;
+}
+
+function getCropXY(e) {
+  const rect=document.getElementById('crop-canvas').getBoundingClientRect();
+  const src=e.touches?e.touches[0]:e;
+  return {x:src.clientX-rect.left, y:src.clientY-rect.top};
+}
+
+function cropDown(e) {
+  const {x,y}=getCropXY(e), mode=getHitMode(x,y);
+  if(!mode) return;
+  e.preventDefault();
+  CROP.mode=mode; CROP.sx=x; CROP.sy=y;
+  CROP.sbx=CROP.bx; CROP.sby=CROP.by; CROP.sbw=CROP.bw; CROP.sbh=CROP.bh;
+}
+
+function cropMove(e) {
+  const {x,y}=getCropXY(e);
+  if (!CROP.mode) {
+    const cv=document.getElementById('crop-canvas'), m=getHitMode(x,y);
+    cv.style.cursor = !m?'default':m==='move'?'move':(m==='tl'||m==='br')?'nwse-resize':'nesw-resize';
+    return;
+  }
+  e.preventDefault();
+  const dx=x-CROP.sx, dy=y-CROP.sy;
+  if (CROP.mode==='move') {
+    CROP.bx=CROP.sbx+dx; CROP.by=CROP.sby+dy;
+  } else {
+    let nx=CROP.sbx,ny=CROP.sby,nw=CROP.sbw,nh=CROP.sbh;
+    if(CROP.mode.includes('l')){nx+=dx;nw-=dx;}
+    if(CROP.mode.includes('r')){nw+=dx;}
+    if(CROP.mode.includes('t')){ny+=dy;nh-=dy;}
+    if(CROP.mode.includes('b')){nh+=dy;}
+    if (CROP.ratio!=='free') {
+      const [rw,rh]=CROP.ratio.split(':').map(Number), ar=rw/rh;
+      if(Math.abs(dx)>=Math.abs(dy)){nh=Math.round(nw/ar);if(CROP.mode.includes('t'))ny=CROP.sby+(CROP.sbh-nh);}
+      else{nw=Math.round(nh*ar);if(CROP.mode.includes('l'))nx=CROP.sbx+(CROP.sbw-nw);}
+    }
+    if(nw>40&&nh>40){CROP.bx=nx;CROP.by=ny;CROP.bw=nw;CROP.bh=nh;}
+  }
+  clampBox(); drawCropOverlay();
+}
+
+function cropUp() { CROP.mode=null; }
+
+function confirmCrop() {
+  const sc=CROP.scale;
+  const tmp=document.createElement('canvas');
+  tmp.width=Math.round(CROP.bw/sc); tmp.height=Math.round(CROP.bh/sc);
+  tmp.getContext('2d').drawImage(S.img,Math.round(CROP.bx/sc),Math.round(CROP.by/sc),tmp.width,tmp.height,0,0,tmp.width,tmp.height);
+  const ni=new Image();
+  ni.onload=()=>{ S.img=ni; S.origImg=ni; _render(); document.getElementById('cropModal').classList.remove('open'); };
+  ni.src=tmp.toDataURL('image/jpeg',0.98);
+}
+
+/* ══════════════════════════════════════════════════════
+   事件绑定 + 初始化
+══════════════════════════════════════════════════════ */
+// 裁切画布
+const cropCv=document.getElementById('crop-canvas');
+cropCv.addEventListener('mousedown',  cropDown);
+cropCv.addEventListener('touchstart', cropDown,  {passive:false});
+cropCv.addEventListener('mousemove',  cropMove);
+cropCv.addEventListener('touchmove',  cropMove,  {passive:false});
+cropCv.addEventListener('mouseup',    cropUp);
+cropCv.addEventListener('touchend',   cropUp);
+cropCv.addEventListener('mouseleave', cropUp);
+
+document.getElementById('cropEntryBtn').addEventListener('click', openCropModal);
+document.getElementById('cropClose').addEventListener('click',   ()=>document.getElementById('cropModal').classList.remove('open'));
+document.getElementById('cropConfirm').addEventListener('click', confirmCrop);
+document.getElementById('cropReset').addEventListener('click',   ()=>{
+  CROP.ratio='free';
+  document.querySelectorAll('.ratio-btn').forEach(b=>b.classList.toggle('on',b.dataset.ratio==='free'));
+  resetCropBox(); drawCropOverlay();
+});
+document.querySelectorAll('.ratio-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.ratio-btn').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on'); CROP.ratio=btn.dataset.ratio; applyRatio(); drawCropOverlay();
+  });
+});
+
+// 上传 / 换图
+const fi=document.getElementById('fileInput');
+document.getElementById('uploadZone').addEventListener('click', ()=>fi.click());
+document.getElementById('changeBtn').addEventListener('click',  ()=>fi.click());
+fi.addEventListener('change', ()=>{ if(fi.files[0]) handleFile(fi.files[0]); fi.value=''; });
+
+// 拖拽
+const uz=document.getElementById('uploadZone');
+uz.addEventListener('dragover',  e=>{e.preventDefault();uz.style.borderColor='var(--accent)';});
+uz.addEventListener('dragleave', ()=>{uz.style.borderColor='';});
+uz.addEventListener('drop', e=>{e.preventDefault();uz.style.borderColor='';if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+
+// 样式切换
+document.querySelectorAll('.style-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.style-btn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); S.style=b.dataset.s; savePreset(); render();
+  });
+});
+
+// 主题
+document.querySelectorAll('.dot').forEach(d=>{
+  d.addEventListener('click',()=>{
+    document.querySelectorAll('.dot').forEach(x=>x.classList.remove('on'));
+    d.classList.add('on'); S.theme=d.dataset.t; savePreset(); render();
+  });
+});
+
+// 字段开关
+document.querySelectorAll('.tog-row').forEach(row=>{
+  row.addEventListener('click',()=>{
+    const fd=row.dataset.f; S.fields[fd]=!S.fields[fd];
+    row.querySelector('.tog-sw').classList.toggle('on',S.fields[fd]);
+    savePreset(); render();
+  });
+});
+
+// 滑块
+[['sBarSize','vBarSize','barSize'],['sFontSize','vFontSize','fontSize'],['sQuality','vQuality','quality']].forEach(([sid,vid,key])=>{
+  document.getElementById(sid).addEventListener('input',function(){
+    S[key]=parseInt(this.value);
+    document.getElementById(vid).textContent=this.value+'%';
+    savePreset(); render();
+  });
+});
+
+// 签名
+document.getElementById('sigInput').addEventListener('input', function() {
+  S.signature = this.value;
+  savePreset(); render();
+});
+
+// 导出
+document.getElementById('exportBtn').addEventListener('click', doExport);
+
+// 页面加载时恢复预设
+loadPreset();
+</script>
+</body>
+</html>
