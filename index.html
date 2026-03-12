@@ -46,9 +46,10 @@ header small{font-size:10px;color:var(--muted);letter-spacing:.18em;text-transfo
 .crop-btn-entry{display:none;width:100%;margin-top:10px;padding:11px;border:1.5px solid var(--border);border-radius:6px;background:transparent;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .15s}
 .crop-btn-entry.show{display:block}
 .crop-btn-entry:hover{border-color:var(--accent);color:var(--accent)}
+/* 6 个样式按钮：3 列 × 2 行 */
 .style-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.style-btn{padding:12px 6px;border:1.5px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.04em;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:5px;text-transform:uppercase}
-.style-btn .ico{font-size:18px}
+.style-btn{padding:10px 4px;border:1.5px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px;text-transform:uppercase;line-height:1.3}
+.style-btn .ico{font-size:17px}
 .style-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.08)}
 .dots{display:flex;gap:9px;flex-wrap:wrap}
 .dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:all .15s;flex-shrink:0}
@@ -67,7 +68,7 @@ header small{font-size:10px;color:var(--muted);letter-spacing:.18em;text-transfo
 .sl-meta span{color:var(--accent)}
 input[type=range]{width:100%;-webkit-appearance:none;height:2px;background:var(--border);border-radius:1px;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
-.sig-wrap{margin-top:4px;position:relative}
+.sig-wrap{margin-top:4px}
 .sig-input{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:6px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .15s}
 .sig-input:focus{border-color:var(--accent)}
 .sig-input::placeholder{color:var(--muted);opacity:.6}
@@ -145,17 +146,20 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
       <button class="crop-btn-entry" id="cropEntryBtn">✂  裁切照片</button>
     </div>
 
-    <!-- 样式：3 个 -->
+    <!-- 样式：6 个，3列×2行 -->
     <div class="sec">
       <div class="sec-lbl">水印样式</div>
       <div class="style-grid">
-        <button class="style-btn on" data-s="film">   <span class="ico">🎞</span>胶片</button>
+        <button class="style-btn on" data-s="film">    <span class="ico">🎞</span>胶片</button>
         <button class="style-btn"    data-s="gradient"><span class="ico">▤</span>渐变叠加</button>
         <button class="style-btn"    data-s="polaroid"><span class="ico">⬜</span>拍立得</button>
+        <button class="style-btn"    data-s="border">  <span class="ico">▣</span>四边留白</button>
+        <button class="style-btn"    data-s="brand">   <span class="ico">◈</span>品牌上置</button>
+        <button class="style-btn"    data-s="params">  <span class="ico">◧</span>参数分列</button>
       </div>
     </div>
 
-    <!-- 主题 -->
+    <!-- 主题：酒红→纯白 -->
     <div class="sec">
       <div class="sec-lbl">颜色主题</div>
       <div class="dots">
@@ -163,12 +167,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
         <div class="dot"    data-t="cream"  style="background:#f5f0e8" title="奶油"></div>
         <div class="dot"    data-t="gold"   style="background:#c8a96e" title="金色"></div>
         <div class="dot"    data-t="silver" style="background:#9aa8b0" title="银色"></div>
-        <div class="dot"    data-t="wine"   style="background:#6b2d3e" title="酒红"></div>
+        <div class="dot"    data-t="white"  style="background:#ffffff;box-shadow:inset 0 0 0 1px #ccc" title="纯白"></div>
         <div class="dot"    data-t="forest" style="background:#2d4a3e" title="森林"></div>
       </div>
     </div>
 
-    <!-- 显示内容（去掉 GPS） -->
+    <!-- 显示内容 -->
     <div class="sec">
       <div class="sec-lbl">显示内容</div>
       <div class="tog-row" data-f="camera"><span class="tog-lbl">相机型号</span><div class="tog-sw on"></div></div>
@@ -178,7 +182,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
       <div class="tog-row" data-f="date">  <span class="tog-lbl">拍摄时间</span><div class="tog-sw on"></div></div>
     </div>
 
-    <!-- 签名 + 调参 -->
+    <!-- 自定义签名 -->
     <div class="sec">
       <div class="sec-lbl">自定义签名</div>
       <div class="sig-wrap">
@@ -186,6 +190,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
       </div>
     </div>
 
+    <!-- 参数调整 -->
     <div class="sec">
       <div class="sec-lbl">参数调整</div>
       <div class="sl-row">
@@ -257,7 +262,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 
 <script>
 /* ══════════════════════════════════════════════════════
-   品牌排版色彩表（规避版权，用颜色+字重传达品牌识别感）
+   品牌色彩表
 ══════════════════════════════════════════════════════ */
 const BRAND_STYLES = {
   canon:      { color:'#E02020', weight:700 },
@@ -277,11 +282,24 @@ const BRAND_STYLES = {
   gopro:      { color:'#00ADEF', weight:700 },
 };
 
-function getBrandStyle(camera) {
+// 浅色主题集合（品牌色自动降级为深灰）
+const LIGHT_THEMES = new Set(['cream','gold','silver','white']);
+
+function getBrandStyle(camera, themeName) {
   if (!camera) return null;
   const lower = camera.toLowerCase();
   for (const [key, style] of Object.entries(BRAND_STYLES)) {
-    if (lower.startsWith(key)) return style;
+    if (lower.startsWith(key)) {
+      // 浅色主题下，Sony/Apple/Sigma 等浅色品牌色降级为深灰
+      if (LIGHT_THEMES.has(themeName)) {
+        const r = parseInt(style.color.slice(1,3),16);
+        const g = parseInt(style.color.slice(3,5),16);
+        const b = parseInt(style.color.slice(5,7),16);
+        const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
+        if (luminance > 0.55) return { color:'#555555', weight: style.weight };
+      }
+      return style;
+    }
   }
   return null;
 }
@@ -290,8 +308,8 @@ function getBrandStyle(camera) {
    全局状态
 ══════════════════════════════════════════════════════ */
 const S = {
-  img:       null,   // 渲染用（大图时为降采样版）
-  origImg:   null,   // 原图 / HEIC 转换后（导出用）
+  img:       null,
+  origImg:   null,
   exif:      {},
   filename:  '',
   style:     'film',
@@ -308,11 +326,12 @@ const THEMES = {
   cream:  { bg:'#f5f0e8', text:'#1a1a1a', accent:'#8b6a3e', sub:'#9a8a7a',               logo:'#8b6a3e' },
   gold:   { bg:'#c8a96e', text:'#1a1a1a', accent:'#fff',    sub:'rgba(0,0,0,.45)',        logo:'#1a1a1a' },
   silver: { bg:'#9aa8b0', text:'#1a1a1a', accent:'#fff',    sub:'rgba(0,0,0,.38)',        logo:'#1a1a1a' },
-  wine:   { bg:'#6b2d3e', text:'#f5eeea', accent:'#e8b4a0', sub:'rgba(255,255,255,.45)',  logo:'#e8b4a0' },
+  white:  { bg:'#ffffff', text:'#1a1a1a', accent:'#1a1a1a', sub:'rgba(0,0,0,0.35)',       logo:'#1a1a1a' },
   forest: { bg:'#2d4a3e', text:'#e8f0ec', accent:'#9dc4b0', sub:'rgba(255,255,255,.45)', logo:'#9dc4b0' }
 };
 
-const isIOS      = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const VALID_STYLES = ['film','gradient','polaroid','border','brand','params'];
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 const PREVIEW_MAX = 3000;
 
 /* ══════════════════════════════════════════════════════
@@ -329,7 +348,7 @@ function fontStr(size, weight) { return `${weight||400} ${size}px ${FONT_STACK}`
 function setOverlayTxt(html) { document.getElementById('overlayTxt').innerHTML = html; }
 
 /* ══════════════════════════════════════════════════════
-   localStorage 预设保存 / 恢复
+   localStorage 预设
 ══════════════════════════════════════════════════════ */
 function savePreset() {
   try {
@@ -345,15 +364,15 @@ function savePreset() {
 
 function loadPreset() {
   try {
-    const style = localStorage.getItem('ef_style');
-    const theme = localStorage.getItem('ef_theme');
-    const fields = localStorage.getItem('ef_fields');
+    const style     = localStorage.getItem('ef_style');
+    const theme     = localStorage.getItem('ef_theme');
+    const fields    = localStorage.getItem('ef_fields');
     const barSize   = localStorage.getItem('ef_barSize');
     const fontSize  = localStorage.getItem('ef_fontSize');
     const quality   = localStorage.getItem('ef_quality');
     const signature = localStorage.getItem('ef_signature');
 
-    if (style && ['film','gradient','polaroid'].includes(style)) {
+    if (style && VALID_STYLES.includes(style)) {
       S.style = style;
       document.querySelectorAll('.style-btn').forEach(b =>
         b.classList.toggle('on', b.dataset.s === style));
@@ -365,22 +384,18 @@ function loadPreset() {
     }
     if (fields) {
       const f = JSON.parse(fields);
-      // 只恢复已知字段，忽略旧版中可能存在的 gps 字段
       ['camera','lens','params','focal','date'].forEach(k => {
         if (k in f) {
           S.fields[k] = f[k];
-          const row = document.querySelector(`.tog-row[data-f="${k}"] .tog-sw`);
-          if (row) row.classList.toggle('on', f[k]);
+          const sw = document.querySelector(`.tog-row[data-f="${k}"] .tog-sw`);
+          if (sw) sw.classList.toggle('on', f[k]);
         }
       });
     }
     if (barSize)  { S.barSize  = +barSize;  document.getElementById('sBarSize').value  = barSize;  document.getElementById('vBarSize').textContent  = barSize+'%';  }
     if (fontSize) { S.fontSize = +fontSize; document.getElementById('sFontSize').value = fontSize; document.getElementById('vFontSize').textContent = fontSize+'%'; }
     if (quality)  { S.quality  = +quality;  document.getElementById('sQuality').value  = quality;  document.getElementById('vQuality').textContent  = quality+'%';  }
-    if (signature !== null) {
-      S.signature = signature;
-      document.getElementById('sigInput').value = signature;
-    }
+    if (signature !== null) { S.signature = signature; document.getElementById('sigInput').value = signature; }
   } catch(_) {}
 }
 
@@ -391,7 +406,6 @@ async function parseExif(file) {
   try {
     const t = await exifr.parse(file) || {};
     const d = {};
-
     const make  = (t.Make  || '').trim();
     const model = (t.Model || '').trim();
     if (make && model) {
@@ -399,30 +413,24 @@ async function parseExif(file) {
     } else {
       d.camera = make || model || '';
     }
-    // 保存原始 make 供品牌识别使用
     d.make = make;
-
     d.lens = (t.LensModel || t.Lens || '').trim();
-
     if (t.ExposureTime) {
       const et = t.ExposureTime;
       d.shutter = et >= 1 ? `${et}s` : `1/${Math.round(1/et)}s`;
     }
-    if (t.FNumber)    d.aperture = `f/${Number(t.FNumber).toFixed(1).replace(/\.0$/,'')}`;
-    if (t.ISO)        d.iso  = `ISO ${t.ISO}`;
-    if (t.FocalLength) d.focal = `${t.FocalLength}mm`;
-
+    if (t.FNumber)     d.aperture = `f/${Number(t.FNumber).toFixed(1).replace(/\.0$/,'')}`;
+    if (t.ISO)         d.iso      = `ISO ${t.ISO}`;
+    if (t.FocalLength) d.focal    = `${t.FocalLength}mm`;
     if (t.DateTimeOriginal instanceof Date && !isNaN(t.DateTimeOriginal)) {
       const dt = t.DateTimeOriginal;
       d.date = `${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}/${String(dt.getDate()).padStart(2,'0')}`;
       d.time = `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
     }
-
     if (t.latitude != null && t.longitude != null) {
       const lat = t.latitude, lon = t.longitude;
       d.gps = `${Math.abs(lat).toFixed(4)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(4)}°${lon>=0?'E':'W'}`;
     }
-
     return d;
   } catch(err) {
     console.warn('EXIF 读取失败:', err);
@@ -437,19 +445,17 @@ function renderExifPanel(exif, fileExt) {
     { k:'ISO',  v:exif.iso, hi:1 },    { k:'焦距', v:exif.focal },
     { k:'日期', v:exif.date },         { k:'时间', v:exif.time }
   ].filter(r => r.v);
-
   const el = document.getElementById('exifPanel');
   const isJpeg = /jpe?g/i.test(fileExt || '');
   const warn = (!isJpeg && !rows.length)
     ? `<div class="exif-warn">⚠ ${fileExt} 格式可能不含 EXIF，建议使用原始 JPG 文件。</div>` : '';
-
   el.innerHTML = warn + (rows.length
     ? rows.map(r=>`<div class="exif-item"><span class="ek">${r.k}</span><span class="ev${r.hi?' hi':''}">${r.v}</span></div>`).join('')
     : '<div class="exif-empty">未读取到 EXIF 信息</div>');
 }
 
 /* ══════════════════════════════════════════════════════
-   主渲染（防抖 60ms）
+   主渲染
 ══════════════════════════════════════════════════════ */
 function _render() {
   if (!S.img) return;
@@ -460,24 +466,56 @@ function _render() {
   const W = img.naturalWidth, H = img.naturalHeight;
   const B = Math.max(W, H) * 0.018 * (S.fontSize / 100);
   const barR = S.barSize / 100;
-  const pad2 = Math.round(W * 0.02);
+  const pad2 = Math.round(W * 0.025); // 四边留白 / 拍立得用
 
+  // 画布尺寸因样式而异
   let CW = W, TH = H;
-  if (S.style === 'polaroid') { CW = W + pad2*2; TH = H + pad2 + Math.round(H*barR) + pad2; }
-  else if (S.style === 'film'){ TH = H + Math.round(H*barR); }
-  // gradient：画布不扩展，叠在照片上
+  if (S.style === 'polaroid') {
+    CW = W + pad2*2;
+    TH = H + pad2 + Math.round(H*barR) + pad2;
+  } else if (S.style === 'film') {
+    TH = H + Math.round(H*barR);
+  } else if (S.style === 'border') {
+    // 四边留白：上方信息区 + 四边白边 + 下方参数区
+    const topH  = Math.round(H * barR * 0.7);
+    const botH  = Math.round(H * barR);
+    CW = W + pad2*2;
+    TH = H + pad2 + topH + pad2 + botH;
+  } else if (S.style === 'brand') {
+    // 品牌上置：上方扩展一条
+    TH = H + Math.round(H * barR * 0.75);
+  } else if (S.style === 'params') {
+    // 参数分列：上方信息区 + 四边白边 + 下方分列参数区
+    const topH = Math.round(H * barR * 0.6);
+    const botH = Math.round(H * barR * 1.1);
+    CW = W + pad2*2;
+    TH = H + pad2 + topH + pad2 + botH;
+  }
+  // gradient：不扩展画布
 
   cv.width = CW; cv.height = TH;
 
-  const ox = S.style === 'polaroid' ? pad2 : 0;
-  const oy = S.style === 'polaroid' ? pad2 : 0;
+  // 背景填充（需要背景的样式）
+  if (['polaroid','border','brand','params'].includes(S.style)) {
+    ctx.fillStyle = th.bg;
+    ctx.fillRect(0, 0, CW, TH);
+  }
 
-  if (S.style === 'polaroid') { ctx.fillStyle = th.bg; ctx.fillRect(0, 0, CW, TH); }
-  ctx.drawImage(img, ox, oy, W, H);
+  // 照片绘制位置
+  let imgX = 0, imgY = 0;
+  if (S.style === 'polaroid') { imgX = pad2; imgY = pad2; }
+  if (S.style === 'border')   { imgX = pad2; imgY = pad2 + Math.round(H*barR*0.7); }
+  if (S.style === 'brand')    { imgX = 0;    imgY = Math.round(H*barR*0.75); }
+  if (S.style === 'params')   { imgX = pad2; imgY = pad2 + Math.round(H*barR*0.6); }
+
+  ctx.drawImage(img, imgX, imgY, W, H);
 
   if (S.style === 'film')     drawFilm(ctx, W, H, TH, CW, th, e, f, B);
   if (S.style === 'gradient') drawGradient(ctx, W, H, th, e, f, B);
-  if (S.style === 'polaroid') drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, ox, oy);
+  if (S.style === 'polaroid') drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, pad2, pad2);
+  if (S.style === 'border')   drawBorder(ctx, W, H, CW, TH, th, e, f, B, pad2);
+  if (S.style === 'brand')    drawBrand(ctx, W, H, CW, TH, th, e, f, B);
+  if (S.style === 'params')   drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, pad2);
 
   document.getElementById('cvEmpty').style.display = 'none';
   document.getElementById('cvWrap').style.display  = 'block';
@@ -487,183 +525,99 @@ const render = debounce(_render, 60);
 
 /* ══════════════════════════════════════════════════════
    绘制：胶片边框（两栏式 + 品牌色）
-   左栏：品牌名（品牌色）+ 型号 + 参数连排
-   右栏：日期时间 + 签名（靠右）
-   中间自然留白，不再硬分三列
 ══════════════════════════════════════════════════════ */
 function drawFilm(ctx, W, H, TH, CW, th, e, f, B) {
-  const bH  = TH - H;
-  const bY  = H;
-  const pad = W * 0.04;
-
-  ctx.fillStyle = th.bg;
-  ctx.fillRect(0, bY, CW, bH);
-  // 顶部金线
-  ctx.fillStyle = th.accent;
-  ctx.fillRect(0, bY, CW, 1.5);
-
+  const bH = TH-H, bY = H, pad = W*0.04;
+  ctx.fillStyle = th.bg; ctx.fillRect(0, bY, CW, bH);
+  ctx.fillStyle = th.accent; ctx.fillRect(0, bY, CW, 1.5);
   ctx.textBaseline = 'middle';
-  const midY = bY + bH / 2;
+  const midY = bY + bH/2;
 
-  /* ── 左栏 ── */
   let xL = pad;
-
   if (f.camera && e.camera) {
-    const brand = getBrandStyle(e.camera);
+    const brand = getBrandStyle(e.camera, S.theme);
     const brandColor  = brand ? brand.color  : th.logo;
     const brandWeight = brand ? brand.weight : 700;
-
-    // 品牌名（大字，品牌色）
-    const parts    = e.camera.split(' ');
+    const parts = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
-
-    ctx.font      = fontStr(B * 1.45, brandWeight);
-    ctx.fillStyle = brandColor;
-    ctx.textAlign = 'left';
-
+    ctx.font = fontStr(B*1.45, brandWeight); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
     if (modelTxt) {
-      // 品牌名在上，型号在下，垂直错开
-      ctx.fillText(brandTxt, xL, midY - B * 0.55);
-      ctx.font      = fontStr(B * 0.82, 300);
-      ctx.fillStyle = th.sub;
-      ctx.fillText(modelTxt, xL, midY + B * 0.82);
+      ctx.fillText(brandTxt, xL, midY - B*0.55);
+      ctx.font = fontStr(B*0.82, 300); ctx.fillStyle = th.sub;
+      ctx.fillText(modelTxt, xL, midY + B*0.82);
     } else {
       ctx.fillText(brandTxt, xL, midY);
     }
-
-    // 测量品牌名宽度作为间距基准
-    ctx.font = fontStr(B * 1.45, brandWeight);
-    xL += ctx.measureText(brandTxt).width + B * 1.6;
+    ctx.font = fontStr(B*1.45, brandWeight);
+    xL += ctx.measureText(brandTxt).width + B*1.6;
   }
-
-  // 拍摄参数紧跟品牌右侧，垂直居中
   if (f.params && (e.shutter || e.aperture || e.iso)) {
-    const ps = [e.shutter, e.aperture, e.iso, (f.focal && e.focal) ? e.focal : null].filter(Boolean);
-    const sep = '  ';
-    ctx.font = fontStr(B * 0.88, 400);
-    ctx.fillStyle = th.text;
-    ctx.textAlign = 'left';
-    ctx.fillText(ps.join(sep), xL, midY);
+    const ps = [e.shutter, e.aperture, e.iso, (f.focal&&e.focal)?e.focal:null].filter(Boolean);
+    ctx.font = fontStr(B*0.88,400); ctx.fillStyle = th.text; ctx.textAlign = 'left';
+    ctx.fillText(ps.join('  '), xL, midY);
   } else if (f.focal && e.focal) {
-    ctx.font = fontStr(B * 0.88, 400);
-    ctx.fillStyle = th.accent;
-    ctx.textAlign = 'left';
+    ctx.font = fontStr(B*0.88,400); ctx.fillStyle = th.accent; ctx.textAlign = 'left';
     ctx.fillText(e.focal, xL, midY);
   }
 
-  /* ── 右栏 ── */
-  let xR = CW - pad;
-  ctx.textAlign = 'right';
-
-  // 签名（最右，最显眼位置）
+  let xR = CW - pad; ctx.textAlign = 'right';
   const sig = S.signature.trim();
   if (sig) {
-    ctx.font = fontStr(B * 0.82, 400);
-    ctx.fillStyle = th.accent;
-    if (e.date || e.time) {
-      ctx.fillText(sig, xR, midY + B * 0.82);
-    } else {
-      ctx.fillText(sig, xR, midY);
-    }
+    ctx.font = fontStr(B*0.82,400); ctx.fillStyle = th.accent;
+    ctx.fillText(sig, xR, (e.date||e.time) ? midY+B*0.82 : midY);
   }
-
-  // 日期时间
-  if (f.date && (e.date || e.time)) {
-    if (e.date) {
-      ctx.font      = fontStr(B * 0.88, 400);
-      ctx.fillStyle = th.text;
-      ctx.fillText(e.date, xR, sig ? midY - B * 0.55 : midY);
-    }
-    if (e.time && !sig) {
-      ctx.font      = fontStr(B * 0.75, 300);
-      ctx.fillStyle = th.sub;
-      ctx.fillText(e.time, xR, midY + B * 0.82);
-    }
+  if (f.date && (e.date||e.time)) {
+    if (e.date) { ctx.font=fontStr(B*0.88,400); ctx.fillStyle=th.text; ctx.fillText(e.date, xR, sig?midY-B*0.55:midY); }
+    if (e.time && !sig) { ctx.font=fontStr(B*0.75,300); ctx.fillStyle=th.sub; ctx.fillText(e.time, xR, midY+B*0.82); }
   }
-
-  // 镜头信息（仅当无日期时显示，避免右栏过挤）
   if (f.lens && e.lens && !f.date) {
-    ctx.font      = fontStr(B * 0.78, 300);
-    ctx.fillStyle = th.sub;
-    ctx.fillText(e.lens, xR, midY);
+    ctx.font=fontStr(B*0.78,300); ctx.fillStyle=th.sub; ctx.fillText(e.lens, xR, midY);
   }
 }
 
 /* ══════════════════════════════════════════════════════
-   绘制：渐变叠加（不扩展画布，叠在照片底部）
-   底部渐变遮罩 → 文字浮于照片上，保留完整构图
+   绘制：渐变叠加
 ══════════════════════════════════════════════════════ */
 function drawGradient(ctx, W, H, th, e, f, B) {
-  const gradH = Math.round(H * (S.barSize / 100) * 1.8);
+  const gradH = Math.round(H*(S.barSize/100)*1.8);
   const gradY = H - gradH;
-  const pad   = W * 0.04;
-
-  // 渐变：透明 → 半透明黑（与主题无关，始终深色，保证可读性）
-  const grad = ctx.createLinearGradient(0, gradY, 0, H);
+  const pad   = W*0.04;
+  const grad  = ctx.createLinearGradient(0, gradY, 0, H);
   grad.addColorStop(0,   'rgba(0,0,0,0)');
   grad.addColorStop(0.4, 'rgba(0,0,0,0.35)');
   grad.addColorStop(1,   'rgba(0,0,0,0.72)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, gradY, W, gradH);
+  ctx.fillStyle = grad; ctx.fillRect(0, gradY, W, gradH);
 
-  // 渐变模式文字颜色固定为白色系，不受主题影响
-  const textC   = 'rgba(255,255,255,0.95)';
-  const subC    = 'rgba(255,255,255,0.60)';
-  const accentC = 'rgba(255,255,255,0.85)';
-
+  const textC = 'rgba(255,255,255,0.95)', subC = 'rgba(255,255,255,0.60)', accentC = 'rgba(255,255,255,0.85)';
   ctx.textBaseline = 'middle';
-
-  /* 左下：品牌名（品牌色但亮化以适应暗背景） + 参数 */
   let xL = pad;
-  const botY = H - gradH * 0.28; // 文字主行 y
-  const topY = H - gradH * 0.58; // 次行 y（品牌名上方的型号行）
+  const botY = H - gradH*0.28, topY = H - gradH*0.58;
 
   if (f.camera && e.camera) {
-    const brand       = getBrandStyle(e.camera);
-    // 渐变背景上品牌色适当提亮（与 bg 无关，统一用亮色）
+    const brand = getBrandStyle(e.camera, 'dark'); // 渐变背景始终按深色处理
     const brandColor  = brand ? brand.color : accentC;
     const brandWeight = brand ? brand.weight : 700;
-    const parts    = e.camera.split(' ');
+    const parts = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
-
-    ctx.font      = fontStr(B * 1.3, brandWeight);
-    ctx.fillStyle = brandColor;
-    ctx.textAlign = 'left';
+    ctx.font = fontStr(B*1.3, brandWeight); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
     ctx.fillText(brandTxt, xL, botY);
-    xL += ctx.measureText(brandTxt).width + B * 1.4;
-
-    if (modelTxt) {
-      ctx.font      = fontStr(B * 0.78, 300);
-      ctx.fillStyle = subC;
-      ctx.fillText(modelTxt, pad, topY);
-    }
+    xL += ctx.measureText(brandTxt).width + B*1.4;
+    if (modelTxt) { ctx.font=fontStr(B*0.78,300); ctx.fillStyle=subC; ctx.fillText(modelTxt, pad, topY); }
   }
-
-  if (f.params && (e.shutter || e.aperture || e.iso)) {
-    const ps = [e.shutter, e.aperture, e.iso, (f.focal && e.focal) ? e.focal : null].filter(Boolean);
-    ctx.font      = fontStr(B * 0.82, 400);
-    ctx.fillStyle = textC;
-    ctx.textAlign = 'left';
+  if (f.params && (e.shutter||e.aperture||e.iso)) {
+    const ps = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
+    ctx.font=fontStr(B*0.82,400); ctx.fillStyle=textC; ctx.textAlign='left';
     ctx.fillText(ps.join('  '), xL, botY);
   }
 
-  /* 右下：日期 + 签名 */
-  let xR = W - pad;
-  ctx.textAlign = 'right';
-
+  let xR = W-pad; ctx.textAlign = 'right';
   const sig = S.signature.trim();
-  if (sig) {
-    ctx.font      = fontStr(B * 0.82, 400);
-    ctx.fillStyle = accentC;
-    ctx.fillText(sig, xR, f.date && e.date ? topY : botY);
-  }
+  if (sig) { ctx.font=fontStr(B*0.82,400); ctx.fillStyle=accentC; ctx.fillText(sig, xR, f.date&&e.date?topY:botY); }
   if (f.date && e.date) {
-    ctx.font      = fontStr(B * 0.82, 400);
-    ctx.fillStyle = textC;
-    const ds = e.date + (e.time ? '  ' + e.time : '');
-    ctx.fillText(ds, xR, botY);
+    ctx.font=fontStr(B*0.82,400); ctx.fillStyle=textC;
+    ctx.fillText(e.date+(e.time?'  '+e.time:''), xR, botY);
   }
 }
 
@@ -671,47 +625,273 @@ function drawGradient(ctx, W, H, th, e, f, B) {
    绘制：拍立得
 ══════════════════════════════════════════════════════ */
 function drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, ox, oy) {
-  const bY  = oy + H;
-  const bH2 = TH - bY;
-  const cx  = CW / 2;
-  ctx.textBaseline = 'middle';
-  ctx.textAlign    = 'center';
-
+  const bY = oy+H, bH2 = TH-bY, cx = CW/2;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
   const lines = [];
   if (f.camera && e.camera) {
-    const brand = getBrandStyle(e.camera);
-    lines.push({
-      text:   e.camera.toUpperCase(),
-      size:   B * 1.1,
-      weight: brand ? brand.weight : 700,
-      color:  brand ? brand.color  : th.logo
-    });
+    const brand = getBrandStyle(e.camera, S.theme);
+    lines.push({ text:e.camera.toUpperCase(), size:B*1.1, weight:brand?brand.weight:700, color:brand?brand.color:th.logo });
   }
   if (f.params) {
-    const p = [e.shutter, e.aperture, e.iso, (f.focal && e.focal) ? e.focal : null].filter(Boolean);
-    if (p.length) lines.push({ text:p.join('   '), size:B*0.8,  weight:300, color:th.sub });
+    const p = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
+    if (p.length) lines.push({ text:p.join('   '), size:B*0.8, weight:300, color:th.sub });
   }
-  if (f.date && e.date)
-    lines.push({ text:e.date+(e.time?'  '+e.time:''), size:B*0.75, weight:300, color:th.accent });
+  if (f.date && e.date) lines.push({ text:e.date+(e.time?'  '+e.time:''), size:B*0.75, weight:300, color:th.accent });
   const sig = S.signature.trim();
-  if (sig)
-    lines.push({ text:sig, size:B*0.75, weight:400, color:th.accent });
-
+  if (sig) lines.push({ text:sig, size:B*0.75, weight:400, color:th.accent });
   if (lines.length > 0) {
-    const lineH  = B * 1.5;
-    const totalH = lines.length * lineH;
-    const startY = bY + (bH2 - totalH) / 2 + lineH / 2;
-    lines.forEach((ln, i) => {
-      ctx.font      = fontStr(ln.size, ln.weight);
-      ctx.fillStyle = ln.color;
-      ctx.fillText(ln.text, cx, startY + i * lineH);
+    const lineH = B*1.5, totalH = lines.length*lineH;
+    const startY = bY + (bH2-totalH)/2 + lineH/2;
+    lines.forEach((ln,i) => { ctx.font=fontStr(ln.size,ln.weight); ctx.fillStyle=ln.color; ctx.fillText(ln.text, cx, startY+i*lineH); });
+  }
+  ctx.fillStyle=th.accent; ctx.globalAlpha=0.45; ctx.fillRect(ox, bY, W, 1); ctx.globalAlpha=1;
+}
+
+/* ══════════════════════════════════════════════════════
+   绘制：四边留白
+   上方：型号居左 + 竖线 + 品牌名（品牌色）
+   下方：参数 + 日期 + 签名
+══════════════════════════════════════════════════════ */
+function drawBorder(ctx, W, H, CW, TH, th, e, f, B, pad) {
+  const barR  = S.barSize / 100;
+  const topH  = Math.round(H * barR * 0.7);
+  const botH  = Math.round(H * barR);
+  const topY  = pad;          // 上信息区起点
+  const imgY  = topY + topH + pad; // 照片起点（pad 是照片与信息区间距，即左右白边）
+  const botY  = imgY + H + pad;    // 下信息区起点
+  const cx    = CW / 2;
+  const midTop = topY + topH/2;
+  const midBot = botY + botH/2;
+
+  ctx.textBaseline = 'middle';
+
+  /* ── 上方：型号 | 品牌名 居中 ── */
+  if (f.camera && e.camera) {
+    const brand = getBrandStyle(e.camera, S.theme);
+    const brandColor  = brand ? brand.color  : th.logo;
+    const brandWeight = brand ? brand.weight : 700;
+    const parts    = e.camera.split(' ');
+    const brandTxt = parts[0].toUpperCase();
+    const modelTxt = parts.slice(1).join(' ');
+
+    ctx.font = fontStr(B*0.9, 300); ctx.fillStyle = th.sub; ctx.textAlign = 'right';
+    const sepX = cx - B*0.6;
+    if (modelTxt) ctx.fillText(modelTxt, sepX, midTop);
+
+    // 竖线分隔
+    ctx.fillStyle = th.sub; ctx.globalAlpha = 0.4;
+    ctx.fillRect(cx - B*0.15, midTop - B*0.9, 1, B*1.8);
+    ctx.globalAlpha = 1;
+
+    ctx.font = fontStr(B*1.1, brandWeight); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
+    ctx.fillText(brandTxt, cx + B*0.6, midTop);
+  }
+
+  /* ── 照片四周细边框（可选装饰） ── */
+  ctx.strokeStyle = th.accent; ctx.lineWidth = 1; ctx.globalAlpha = 0.15;
+  ctx.strokeRect(pad + 0.5, imgY + 0.5, W - 1, H - 1);
+  ctx.globalAlpha = 1;
+
+  /* ── 下方：左侧参数 + 右侧日期/签名 ── */
+  let xL = pad + W*0.02;
+  if (f.params && (e.shutter||e.aperture||e.iso)) {
+    const ps = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
+    ctx.font=fontStr(B*0.85,400); ctx.fillStyle=th.text; ctx.textAlign='left';
+    ctx.fillText(ps.join('   '), xL, midBot);
+  } else if (f.focal && e.focal) {
+    ctx.font=fontStr(B*0.85,400); ctx.fillStyle=th.accent; ctx.textAlign='left';
+    ctx.fillText(e.focal, xL, midBot);
+  }
+  if (f.lens && e.lens) {
+    ctx.font=fontStr(B*0.72,300); ctx.fillStyle=th.sub; ctx.textAlign='left';
+    ctx.fillText(e.lens, xL, midBot + B*1.0);
+  }
+
+  let xR = pad + W - W*0.02; ctx.textAlign = 'right';
+  const sig = S.signature.trim();
+  if (sig) { ctx.font=fontStr(B*0.78,400); ctx.fillStyle=th.accent; ctx.fillText(sig, xR, f.date&&e.date?midBot+B*0.9:midBot); }
+  if (f.date && e.date) {
+    ctx.font=fontStr(B*0.85,400); ctx.fillStyle=th.text;
+    ctx.fillText(e.date, xR, sig?midBot-B*0.7:midBot);
+    if (e.time && !sig) { ctx.font=fontStr(B*0.72,300); ctx.fillStyle=th.sub; ctx.fillText(e.time, xR, midBot+B*0.9); }
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   绘制：品牌上置
+   上方扩展区：品牌名大字居左，日期居右
+   照片：正常铺满
+   右下角叠字：参数小字
+══════════════════════════════════════════════════════ */
+function drawBrand(ctx, W, H, CW, TH, th, e, f, B) {
+  const barR = S.barSize / 100;
+  const topH = Math.round(H * barR * 0.75);
+  const imgY = topH;
+  const pad  = W * 0.04;
+  const midTop = topH / 2;
+
+  ctx.textBaseline = 'middle';
+
+  /* ── 上方区 ── */
+  // 分隔线
+  ctx.fillStyle = th.accent; ctx.globalAlpha = 0.5;
+  ctx.fillRect(0, topH - 1, W, 1);
+  ctx.globalAlpha = 1;
+
+  if (f.camera && e.camera) {
+    const brand = getBrandStyle(e.camera, S.theme);
+    const brandColor  = brand ? brand.color  : th.logo;
+    const brandWeight = brand ? brand.weight : 700;
+    const parts = e.camera.split(' ');
+    const brandTxt = parts[0].toUpperCase();
+    const modelTxt = parts.slice(1).join(' ');
+
+    ctx.font = fontStr(B*1.6, brandWeight); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
+    ctx.fillText(brandTxt, pad, modelTxt ? midTop - B*0.45 : midTop);
+    if (modelTxt) {
+      ctx.font=fontStr(B*0.82,300); ctx.fillStyle=th.sub;
+      ctx.fillText(modelTxt, pad, midTop + B*0.75);
+    }
+  }
+
+  // 右上：日期
+  if (f.date && e.date) {
+    ctx.textAlign = 'right';
+    ctx.font=fontStr(B*0.82,300); ctx.fillStyle=th.sub;
+    ctx.fillText(e.date+(e.time?' '+e.time:''), W-pad, midTop);
+  }
+
+  /* ── 照片右下角叠字 ── */
+  const overlayPad = W * 0.03;
+  const lineH = B * 1.35;
+
+  // 收集叠加行
+  const overlayLines = [];
+  if (f.params && (e.shutter||e.aperture||e.iso)) {
+    const ps = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
+    overlayLines.push({ text:ps.join('  '), size:B*0.78, weight:400, alpha:0.88 });
+  }
+  if (f.lens && e.lens) {
+    overlayLines.push({ text:e.lens, size:B*0.68, weight:300, alpha:0.65 });
+  }
+  const sig = S.signature.trim();
+  if (sig) overlayLines.push({ text:sig, size:B*0.72, weight:400, alpha:0.82 });
+
+  if (overlayLines.length > 0) {
+    const totalH = overlayLines.length * lineH;
+    let yy = imgY + H - overlayPad - totalH + lineH/2;
+    overlayLines.forEach(ln => {
+      ctx.font = fontStr(ln.size, ln.weight);
+      ctx.fillStyle = `rgba(255,255,255,${ln.alpha})`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ln.text, W - overlayPad, yy);
+      yy += lineH;
+    });
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   绘制：参数分列
+   上方：型号居左 + 竖线 + 品牌名（品牌色）
+   下方：每个参数独占一列，数值大字 / 单位小字，竖线分隔
+   底部：签名小字右对齐
+══════════════════════════════════════════════════════ */
+function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, pad) {
+  const barR = S.barSize / 100;
+  const topH = Math.round(H * barR * 0.6);
+  const botH = Math.round(H * barR * 1.1);
+  const imgY = pad + topH + pad;
+  const botY = imgY + H + pad;
+  const cx   = CW / 2;
+  const midTop = pad + topH/2;
+
+  ctx.textBaseline = 'middle';
+
+  /* ── 上方：型号 | 品牌名 ── */
+  if (f.camera && e.camera) {
+    const brand = getBrandStyle(e.camera, S.theme);
+    const brandColor  = brand ? brand.color  : th.logo;
+    const brandWeight = brand ? brand.weight : 700;
+    const parts    = e.camera.split(' ');
+    const brandTxt = parts[0].toUpperCase();
+    const modelTxt = parts.slice(1).join(' ');
+
+    ctx.font=fontStr(B*0.9,300); ctx.fillStyle=th.sub; ctx.textAlign='right';
+    if (modelTxt) ctx.fillText(modelTxt, cx - B*0.6, midTop);
+
+    ctx.fillStyle = th.sub; ctx.globalAlpha = 0.35;
+    ctx.fillRect(cx - B*0.15, midTop - B*0.9, 1, B*1.8);
+    ctx.globalAlpha = 1;
+
+    ctx.font=fontStr(B*1.1,brandWeight); ctx.fillStyle=brandColor; ctx.textAlign='left';
+    ctx.fillText(brandTxt, cx + B*0.6, midTop);
+  }
+
+  /* ── 照片细边框 ── */
+  ctx.strokeStyle=th.accent; ctx.lineWidth=1; ctx.globalAlpha=0.12;
+  ctx.strokeRect(pad+0.5, imgY+0.5, W-1, H-1);
+  ctx.globalAlpha=1;
+
+  /* ── 下方参数分列 ── */
+  // 收集参数列：{ value, unit }
+  const cols = [];
+  if (f.focal && e.focal) {
+    const m = e.focal.match(/^([\d.]+)(mm)$/);
+    cols.push(m ? { val:m[1], unit:m[2] } : { val:e.focal, unit:'' });
+  }
+  if (f.params) {
+    if (e.aperture) {
+      const m = e.aperture.match(/^f\/([\d.]+)$/);
+      cols.push(m ? { val:m[1], unit:'f' } : { val:e.aperture, unit:'' });
+    }
+    if (e.shutter) {
+      const m = e.shutter.match(/^(1\/\d+|[\d.]+)(s)$/);
+      cols.push(m ? { val:m[1], unit:m[2] } : { val:e.shutter, unit:'' });
+    }
+    if (e.iso) {
+      const m = e.iso.match(/^ISO\s*(\d+)$/);
+      cols.push(m ? { val:m[1], unit:'ISO' } : { val:e.iso, unit:'' });
+    }
+  }
+
+  if (cols.length > 0) {
+    const colW  = W / cols.length;
+    const valY  = botY + botH * 0.36;
+    const unitY = botY + botH * 0.70;
+    const valSize  = B * 1.15;
+    const unitSize = B * 0.65;
+
+    cols.forEach((col, i) => {
+      const colCX = pad + colW * i + colW/2;
+
+      // 竖线分隔（第1列左侧不画）
+      if (i > 0) {
+        ctx.strokeStyle=th.sub; ctx.lineWidth=1; ctx.globalAlpha=0.2;
+        ctx.beginPath();
+        ctx.moveTo(pad + colW*i, botY + botH*0.15);
+        ctx.lineTo(pad + colW*i, botY + botH*0.85);
+        ctx.stroke();
+        ctx.globalAlpha=1;
+      }
+
+      ctx.textAlign = 'center';
+      ctx.font = fontStr(valSize, 400); ctx.fillStyle = th.text;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(col.val, colCX, valY);
+
+      ctx.font = fontStr(unitSize, 300); ctx.fillStyle = th.sub;
+      ctx.fillText(col.unit, colCX, unitY);
     });
   }
 
-  ctx.fillStyle   = th.accent;
-  ctx.globalAlpha = 0.45;
-  ctx.fillRect(ox, bY, W, 1);
-  ctx.globalAlpha = 1;
+  // 签名 + 日期（底部右侧，字号极小）
+  const sig = S.signature.trim();
+  const sigY = botY + botH * 0.88;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+  const xR = pad + W - W*0.01;
+  if (sig) { ctx.font=fontStr(B*0.62,300); ctx.fillStyle=th.sub; ctx.fillText(sig, xR, sigY); }
+  if (f.date && e.date && !sig) { ctx.font=fontStr(B*0.62,300); ctx.fillStyle=th.sub; ctx.fillText(e.date, xR, sigY); }
 }
 
 /* ══════════════════════════════════════════════════════
@@ -722,19 +902,16 @@ async function handleFile(file) {
   setOverlayTxt('读取 EXIF · 渲染中…');
   S.filename = file.name.replace(/\.[^.]+$/, '');
   const fileExt = file.name.split('.').pop().toUpperCase();
-
   try {
     S.exif = await parseExif(file);
     renderExifPanel(S.exif, fileExt);
-
     let renderFile = file;
-    const isHeic = /heic|heif/i.test(fileExt) || file.type === 'image/heic' || file.type === 'image/heif';
+    const isHeic = /heic|heif/i.test(fileExt) || file.type==='image/heic' || file.type==='image/heif';
     if (isHeic && typeof heic2any !== 'undefined') {
       setOverlayTxt('正在转换 HEIC 格式…<br><span style="font-size:10px;opacity:.6">可能需要几秒钟</span>');
       const converted = await heic2any({ blob:file, toType:'image/jpeg', quality:0.95 });
       renderFile = Array.isArray(converted) ? converted[0] : converted;
     }
-
     const url = URL.createObjectURL(renderFile);
     const img = new Image();
     img.onload = () => {
@@ -747,23 +924,17 @@ async function handleFile(file) {
         tmp.height = Math.round(img.naturalHeight * sc);
         tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
         const preview = new Image();
-        preview.onload = () => { S.img = preview; _render(); afterLoad(file); };
+        preview.onload = () => { S.img=preview; _render(); afterLoad(file); };
         preview.src = tmp.toDataURL('image/jpeg', 0.92);
       } else {
-        S.img = img;
-        _render();
-        afterLoad(file);
+        S.img = img; _render(); afterLoad(file);
       }
     };
-    img.onerror = () => {
-      document.getElementById('overlay').classList.remove('show');
-      alert('图片加载失败，请尝试其他格式');
-    };
+    img.onerror = () => { document.getElementById('overlay').classList.remove('show'); alert('图片加载失败，请尝试其他格式'); };
     img.src = url;
   } catch(err) {
     document.getElementById('overlay').classList.remove('show');
-    console.error('文件处理失败:', err);
-    alert('处理失败，请检查文件格式');
+    console.error('文件处理失败:', err); alert('处理失败，请检查文件格式');
   }
 }
 
@@ -773,49 +944,61 @@ function afterLoad(file) {
   document.getElementById('uploadZone').classList.add('has-img');
   document.getElementById('uploadIco').textContent = '✓';
   document.getElementById('uploadLbl').innerHTML =
-    `<span class="upload-fname">${file.name.length>28 ? file.name.slice(0,26)+'…' : file.name}</span>`;
+    `<span class="upload-fname">${file.name.length>28?file.name.slice(0,26)+'…':file.name}</span>`;
   document.getElementById('uploadSub').textContent = '点击重新选择';
   document.getElementById('cropEntryBtn').classList.add('show');
   document.getElementById('overlay').classList.remove('show');
 }
 
 /* ══════════════════════════════════════════════════════
-   导出
+   导出（带"保存中"反馈）
 ══════════════════════════════════════════════════════ */
 function doExport() {
   const exportImg = S.origImg || S.img;
   if (!exportImg) return;
-  const prevImg = S.img;
-  S.img = exportImg;
-  _render();
-  const dataUrl = document.getElementById('out-canvas').toDataURL('image/jpeg', S.quality/100);
-  S.img = prevImg;
-  _render();
-  const a = document.createElement('a');
-  a.download = S.filename + '_watermark.jpg';
-  a.href = dataUrl;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  if (isIOS) document.getElementById('iosHint').classList.add('show');
+
+  // 显示保存中状态
+  const btn = document.getElementById('exportBtn');
+  const origText = btn.textContent;
+  btn.textContent = '保存中…';
+  btn.disabled = true;
+
+  // 用 setTimeout 让浏览器先渲染按钮状态，再执行耗时操作
+  setTimeout(() => {
+    const prevImg = S.img;
+    S.img = exportImg;
+    _render();
+    const dataUrl = document.getElementById('out-canvas').toDataURL('image/jpeg', S.quality/100);
+    S.img = prevImg;
+    _render();
+
+    const a = document.createElement('a');
+    a.download = S.filename + '_watermark.jpg';
+    a.href = dataUrl;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    // 恢复按钮
+    btn.textContent = '✓ 已保存';
+    setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 1800);
+
+    if (isIOS) document.getElementById('iosHint').classList.add('show');
+  }, 30);
 }
 
 /* ══════════════════════════════════════════════════════
    裁切
 ══════════════════════════════════════════════════════ */
-const CROP = {
-  ratio:'free', scale:1, dW:0, dH:0, bx:0, by:0, bw:0, bh:0,
-  mode:null, sx:0, sy:0, sbx:0, sby:0, sbw:0, sbh:0
-};
+const CROP = { ratio:'free',scale:1,dW:0,dH:0,bx:0,by:0,bw:0,bh:0,mode:null,sx:0,sy:0,sbx:0,sby:0,sbw:0,sbh:0 };
 const HIT = 22;
 
 function openCropModal() {
   if (!S.img) return;
   document.getElementById('cropModal').classList.add('open');
   requestAnimationFrame(() => {
-    const stage = document.getElementById('cropStage');
-    const cv    = document.getElementById('crop-canvas');
-    const sc    = Math.min((stage.clientWidth-32)/S.img.naturalWidth, (stage.clientHeight-32)/S.img.naturalHeight, 1);
+    const stage=document.getElementById('cropStage'), cv=document.getElementById('crop-canvas');
+    const sc=Math.min((stage.clientWidth-32)/S.img.naturalWidth,(stage.clientHeight-32)/S.img.naturalHeight,1);
     CROP.scale=sc; CROP.dW=Math.round(S.img.naturalWidth*sc); CROP.dH=Math.round(S.img.naturalHeight*sc);
     cv.width=CROP.dW; cv.height=CROP.dH; cv.style.width=CROP.dW+'px'; cv.style.height=CROP.dH+'px';
     CROP.ratio='free';
@@ -823,109 +1006,95 @@ function openCropModal() {
     resetCropBox(); drawCropOverlay();
   });
 }
-
-function resetCropBox() { CROP.bx=0;CROP.by=0;CROP.bw=CROP.dW;CROP.bh=CROP.dH;applyRatio(); }
-
-function applyRatio() {
-  if (CROP.ratio==='free') { CROP.bx=0;CROP.by=0;CROP.bw=CROP.dW;CROP.bh=CROP.dH;return; }
+function resetCropBox(){CROP.bx=0;CROP.by=0;CROP.bw=CROP.dW;CROP.bh=CROP.dH;applyRatio();}
+function applyRatio(){
+  if(CROP.ratio==='free'){CROP.bx=0;CROP.by=0;CROP.bw=CROP.dW;CROP.bh=CROP.dH;return;}
   const [rw,rh]=CROP.ratio.split(':').map(Number);
-  let bw=CROP.dW, bh=Math.round(bw*rh/rw);
-  if (bh>CROP.dH) { bh=CROP.dH; bw=Math.round(bh*rw/rh); }
-  CROP.bx=Math.round((CROP.dW-bw)/2); CROP.by=Math.round((CROP.dH-bh)/2); CROP.bw=bw; CROP.bh=bh;
+  let bw=CROP.dW,bh=Math.round(bw*rh/rw);
+  if(bh>CROP.dH){bh=CROP.dH;bw=Math.round(bh*rw/rh);}
+  CROP.bx=Math.round((CROP.dW-bw)/2);CROP.by=Math.round((CROP.dH-bh)/2);CROP.bw=bw;CROP.bh=bh;
 }
-
-function clampBox() {
-  CROP.bw=Math.max(40,Math.min(CROP.bw,CROP.dW)); CROP.bh=Math.max(40,Math.min(CROP.bh,CROP.dH));
-  CROP.bx=Math.max(0,Math.min(CROP.bx,CROP.dW-CROP.bw)); CROP.by=Math.max(0,Math.min(CROP.by,CROP.dH-CROP.bh));
+function clampBox(){
+  CROP.bw=Math.max(40,Math.min(CROP.bw,CROP.dW));CROP.bh=Math.max(40,Math.min(CROP.bh,CROP.dH));
+  CROP.bx=Math.max(0,Math.min(CROP.bx,CROP.dW-CROP.bw));CROP.by=Math.max(0,Math.min(CROP.by,CROP.dH-CROP.bh));
 }
-
-function drawCropOverlay() {
-  const cv=document.getElementById('crop-canvas'), ctx=cv.getContext('2d');
+function drawCropOverlay(){
+  const cv=document.getElementById('crop-canvas'),ctx=cv.getContext('2d');
   ctx.drawImage(S.img,0,0,CROP.dW,CROP.dH);
-  ctx.fillStyle='rgba(0,0,0,.52)'; ctx.fillRect(0,0,CROP.dW,CROP.dH);
+  ctx.fillStyle='rgba(0,0,0,.52)';ctx.fillRect(0,0,CROP.dW,CROP.dH);
   ctx.clearRect(CROP.bx,CROP.by,CROP.bw,CROP.bh);
-  ctx.drawImage(S.img, Math.round(CROP.bx/CROP.scale),Math.round(CROP.by/CROP.scale),
-    Math.round(CROP.bw/CROP.scale),Math.round(CROP.bh/CROP.scale), CROP.bx,CROP.by,CROP.bw,CROP.bh);
-  ctx.strokeStyle='#c8a96e'; ctx.lineWidth=2; ctx.strokeRect(CROP.bx,CROP.by,CROP.bw,CROP.bh);
-  ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=0.8;
+  ctx.drawImage(S.img,Math.round(CROP.bx/CROP.scale),Math.round(CROP.by/CROP.scale),
+    Math.round(CROP.bw/CROP.scale),Math.round(CROP.bh/CROP.scale),CROP.bx,CROP.by,CROP.bw,CROP.bh);
+  ctx.strokeStyle='#c8a96e';ctx.lineWidth=2;ctx.strokeRect(CROP.bx,CROP.by,CROP.bw,CROP.bh);
+  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=0.8;
   for(let i=1;i<3;i++){
-    const gx=CROP.bx+CROP.bw*i/3, gy=CROP.by+CROP.bh*i/3;
+    const gx=CROP.bx+CROP.bw*i/3,gy=CROP.by+CROP.bh*i/3;
     ctx.beginPath();ctx.moveTo(gx,CROP.by);ctx.lineTo(gx,CROP.by+CROP.bh);ctx.stroke();
     ctx.beginPath();ctx.moveTo(CROP.bx,gy);ctx.lineTo(CROP.bx+CROP.bw,gy);ctx.stroke();
   }
-  const cs=16; ctx.strokeStyle='#c8a96e'; ctx.lineWidth=3;
+  const cs=16;ctx.strokeStyle='#c8a96e';ctx.lineWidth=3;
   [[CROP.bx,CROP.by,1,1],[CROP.bx+CROP.bw,CROP.by,-1,1],
    [CROP.bx,CROP.by+CROP.bh,1,-1],[CROP.bx+CROP.bw,CROP.by+CROP.bh,-1,-1]
   ].forEach(([x,y,dx,dy])=>{ctx.beginPath();ctx.moveTo(x+dx*cs,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy*cs);ctx.stroke();});
 }
-
-function getHitMode(x,y) {
-  const {bx,by,bw,bh}=CROP;
-  if(Math.abs(x-bx)<HIT    &&Math.abs(y-by)<HIT)    return 'tl';
-  if(Math.abs(x-bx-bw)<HIT &&Math.abs(y-by)<HIT)    return 'tr';
-  if(Math.abs(x-bx)<HIT    &&Math.abs(y-by-bh)<HIT) return 'bl';
-  if(Math.abs(x-bx-bw)<HIT &&Math.abs(y-by-bh)<HIT) return 'br';
-  if(x>bx&&x<bx+bw&&y>by&&y<by+bh) return 'move';
+function getHitMode(x,y){
+  const{bx,by,bw,bh}=CROP;
+  if(Math.abs(x-bx)<HIT&&Math.abs(y-by)<HIT)return 'tl';
+  if(Math.abs(x-bx-bw)<HIT&&Math.abs(y-by)<HIT)return 'tr';
+  if(Math.abs(x-bx)<HIT&&Math.abs(y-by-bh)<HIT)return 'bl';
+  if(Math.abs(x-bx-bw)<HIT&&Math.abs(y-by-bh)<HIT)return 'br';
+  if(x>bx&&x<bx+bw&&y>by&&y<by+bh)return 'move';
   return null;
 }
-
-function getCropXY(e) {
+function getCropXY(e){
   const rect=document.getElementById('crop-canvas').getBoundingClientRect();
   const src=e.touches?e.touches[0]:e;
-  return {x:src.clientX-rect.left, y:src.clientY-rect.top};
+  return{x:src.clientX-rect.left,y:src.clientY-rect.top};
 }
-
-function cropDown(e) {
-  const {x,y}=getCropXY(e), mode=getHitMode(x,y);
-  if(!mode) return;
-  e.preventDefault();
-  CROP.mode=mode; CROP.sx=x; CROP.sy=y;
-  CROP.sbx=CROP.bx; CROP.sby=CROP.by; CROP.sbw=CROP.bw; CROP.sbh=CROP.bh;
+function cropDown(e){
+  const{x,y}=getCropXY(e),mode=getHitMode(x,y);
+  if(!mode)return; e.preventDefault();
+  CROP.mode=mode;CROP.sx=x;CROP.sy=y;
+  CROP.sbx=CROP.bx;CROP.sby=CROP.by;CROP.sbw=CROP.bw;CROP.sbh=CROP.bh;
 }
-
-function cropMove(e) {
-  const {x,y}=getCropXY(e);
-  if (!CROP.mode) {
-    const cv=document.getElementById('crop-canvas'), m=getHitMode(x,y);
-    cv.style.cursor = !m?'default':m==='move'?'move':(m==='tl'||m==='br')?'nwse-resize':'nesw-resize';
+function cropMove(e){
+  const{x,y}=getCropXY(e);
+  if(!CROP.mode){
+    const cv=document.getElementById('crop-canvas'),m=getHitMode(x,y);
+    cv.style.cursor=!m?'default':m==='move'?'move':(m==='tl'||m==='br')?'nwse-resize':'nesw-resize';
     return;
   }
   e.preventDefault();
-  const dx=x-CROP.sx, dy=y-CROP.sy;
-  if (CROP.mode==='move') {
-    CROP.bx=CROP.sbx+dx; CROP.by=CROP.sby+dy;
-  } else {
+  const dx=x-CROP.sx,dy=y-CROP.sy;
+  if(CROP.mode==='move'){CROP.bx=CROP.sbx+dx;CROP.by=CROP.sby+dy;}
+  else{
     let nx=CROP.sbx,ny=CROP.sby,nw=CROP.sbw,nh=CROP.sbh;
     if(CROP.mode.includes('l')){nx+=dx;nw-=dx;}
     if(CROP.mode.includes('r')){nw+=dx;}
     if(CROP.mode.includes('t')){ny+=dy;nh-=dy;}
     if(CROP.mode.includes('b')){nh+=dy;}
-    if (CROP.ratio!=='free') {
-      const [rw,rh]=CROP.ratio.split(':').map(Number), ar=rw/rh;
+    if(CROP.ratio!=='free'){
+      const[rw,rh]=CROP.ratio.split(':').map(Number),ar=rw/rh;
       if(Math.abs(dx)>=Math.abs(dy)){nh=Math.round(nw/ar);if(CROP.mode.includes('t'))ny=CROP.sby+(CROP.sbh-nh);}
       else{nw=Math.round(nh*ar);if(CROP.mode.includes('l'))nx=CROP.sbx+(CROP.sbw-nw);}
     }
     if(nw>40&&nh>40){CROP.bx=nx;CROP.by=ny;CROP.bw=nw;CROP.bh=nh;}
   }
-  clampBox(); drawCropOverlay();
+  clampBox();drawCropOverlay();
 }
-
-function cropUp() { CROP.mode=null; }
-
-function confirmCrop() {
-  const sc=CROP.scale;
-  const tmp=document.createElement('canvas');
-  tmp.width=Math.round(CROP.bw/sc); tmp.height=Math.round(CROP.bh/sc);
+function cropUp(){CROP.mode=null;}
+function confirmCrop(){
+  const sc=CROP.scale,tmp=document.createElement('canvas');
+  tmp.width=Math.round(CROP.bw/sc);tmp.height=Math.round(CROP.bh/sc);
   tmp.getContext('2d').drawImage(S.img,Math.round(CROP.bx/sc),Math.round(CROP.by/sc),tmp.width,tmp.height,0,0,tmp.width,tmp.height);
   const ni=new Image();
-  ni.onload=()=>{ S.img=ni; S.origImg=ni; _render(); document.getElementById('cropModal').classList.remove('open'); };
+  ni.onload=()=>{S.img=ni;S.origImg=ni;_render();document.getElementById('cropModal').classList.remove('open');};
   ni.src=tmp.toDataURL('image/jpeg',0.98);
 }
 
 /* ══════════════════════════════════════════════════════
-   事件绑定 + 初始化
+   事件绑定
 ══════════════════════════════════════════════════════ */
-// 裁切画布
 const cropCv=document.getElementById('crop-canvas');
 cropCv.addEventListener('mousedown',  cropDown);
 cropCv.addEventListener('touchstart', cropDown,  {passive:false});
@@ -936,76 +1105,61 @@ cropCv.addEventListener('touchend',   cropUp);
 cropCv.addEventListener('mouseleave', cropUp);
 
 document.getElementById('cropEntryBtn').addEventListener('click', openCropModal);
-document.getElementById('cropClose').addEventListener('click',   ()=>document.getElementById('cropModal').classList.remove('open'));
+document.getElementById('cropClose').addEventListener('click', ()=>document.getElementById('cropModal').classList.remove('open'));
 document.getElementById('cropConfirm').addEventListener('click', confirmCrop);
-document.getElementById('cropReset').addEventListener('click',   ()=>{
+document.getElementById('cropReset').addEventListener('click', ()=>{
   CROP.ratio='free';
   document.querySelectorAll('.ratio-btn').forEach(b=>b.classList.toggle('on',b.dataset.ratio==='free'));
-  resetCropBox(); drawCropOverlay();
+  resetCropBox();drawCropOverlay();
 });
 document.querySelectorAll('.ratio-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     document.querySelectorAll('.ratio-btn').forEach(b=>b.classList.remove('on'));
-    btn.classList.add('on'); CROP.ratio=btn.dataset.ratio; applyRatio(); drawCropOverlay();
+    btn.classList.add('on');CROP.ratio=btn.dataset.ratio;applyRatio();drawCropOverlay();
   });
 });
 
-// 上传 / 换图
 const fi=document.getElementById('fileInput');
 document.getElementById('uploadZone').addEventListener('click', ()=>fi.click());
 document.getElementById('changeBtn').addEventListener('click',  ()=>fi.click());
 fi.addEventListener('change', ()=>{ if(fi.files[0]) handleFile(fi.files[0]); fi.value=''; });
 
-// 拖拽
 const uz=document.getElementById('uploadZone');
 uz.addEventListener('dragover',  e=>{e.preventDefault();uz.style.borderColor='var(--accent)';});
 uz.addEventListener('dragleave', ()=>{uz.style.borderColor='';});
 uz.addEventListener('drop', e=>{e.preventDefault();uz.style.borderColor='';if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
 
-// 样式切换
 document.querySelectorAll('.style-btn').forEach(b=>{
   b.addEventListener('click',()=>{
     document.querySelectorAll('.style-btn').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on'); S.style=b.dataset.s; savePreset(); render();
+    b.classList.add('on');S.style=b.dataset.s;savePreset();render();
   });
 });
-
-// 主题
 document.querySelectorAll('.dot').forEach(d=>{
   d.addEventListener('click',()=>{
     document.querySelectorAll('.dot').forEach(x=>x.classList.remove('on'));
-    d.classList.add('on'); S.theme=d.dataset.t; savePreset(); render();
+    d.classList.add('on');S.theme=d.dataset.t;savePreset();render();
   });
 });
-
-// 字段开关
 document.querySelectorAll('.tog-row').forEach(row=>{
   row.addEventListener('click',()=>{
-    const fd=row.dataset.f; S.fields[fd]=!S.fields[fd];
+    const fd=row.dataset.f;S.fields[fd]=!S.fields[fd];
     row.querySelector('.tog-sw').classList.toggle('on',S.fields[fd]);
-    savePreset(); render();
+    savePreset();render();
   });
 });
-
-// 滑块
 [['sBarSize','vBarSize','barSize'],['sFontSize','vFontSize','fontSize'],['sQuality','vQuality','quality']].forEach(([sid,vid,key])=>{
   document.getElementById(sid).addEventListener('input',function(){
     S[key]=parseInt(this.value);
     document.getElementById(vid).textContent=this.value+'%';
-    savePreset(); render();
+    savePreset();render();
   });
 });
-
-// 签名
-document.getElementById('sigInput').addEventListener('input', function() {
-  S.signature = this.value;
-  savePreset(); render();
+document.getElementById('sigInput').addEventListener('input', function(){
+  S.signature=this.value; savePreset(); render();
 });
-
-// 导出
 document.getElementById('exportBtn').addEventListener('click', doExport);
 
-// 页面加载时恢复预设
 loadPreset();
 </script>
 </body>
