@@ -10,7 +10,7 @@
 <script src="js/exifr.lite.umd.js"></script>
 <script src="js/heic2any.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@300;400;500&family=Inter:wght@200;300;400&family=Barlow+Condensed:wght@600;700&family=Jost:wght@400;500;600&family=Cormorant+Garamond:wght@300;400&family=Playfair+Display:wght@400;700&family=Libre+Baskerville:wght@400;700&display=swap');
 :root{
   --bg:#0e0e0e;--surface:#161616;--border:#252525;--accent:#c8a96e;
   --text:#e8e4dc;--muted:#5a5a5a;--white:#fff;
@@ -264,22 +264,55 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 /* ══════════════════════════════════════════════════════
    品牌色彩表
 ══════════════════════════════════════════════════════ */
+// font 字段：品牌名绘制时专用字体栈（canvas ctx.font 格式）
+// color：经过审定的品牌识别色（在深色背景上可读）
+// colorLight：浅色主题下替换色（若为 null 则自动降为深灰）
 const BRAND_STYLES = {
-  canon:      { color:'#E02020', weight:700 },
-  nikon:      { color:'#DDCC22', weight:700 },
-  sony:       { color:'#CCCCCC', weight:400 },
-  fujifilm:   { color:'#3DAD4A', weight:700 },
-  leica:      { color:'#CC0000', weight:400 },
-  hasselblad: { color:'#D4A843', weight:700 },
-  olympus:    { color:'#0077CC', weight:700 },
-  panasonic:  { color:'#0077CC', weight:400 },
-  ricoh:      { color:'#E05A1E', weight:700 },
-  pentax:     { color:'#007ACC', weight:700 },
-  apple:      { color:'#AAAAAA', weight:300 },
-  dji:        { color:'#1A9EDB', weight:700 },
-  sigma:      { color:'#999999', weight:400 },
-  zeiss:      { color:'#4488BB', weight:700 },
-  gopro:      { color:'#00ADEF', weight:700 },
+  // Canon — 红色 + 几何无衬线（Jost 近似 Futura 圆润感）
+  canon:      { color:'#E02020', colorLight:'#C41010', weight:600,
+                font:"600 {sz}px 'Jost','Trebuchet MS',sans-serif" },
+  // Nikon — 黄色 + 紧凑粗黑（Barlow Condensed）
+  nikon:      { color:'#F5C400', colorLight:'#B8920A', weight:700,
+                font:"700 {sz}px 'Barlow Condensed','Arial Narrow',sans-serif" },
+  // Sony — 冷灰白 + 极细 Inter（近似 Helvetica Neue Light）
+  sony:       { color:'#E0E0E0', colorLight:'#555555', weight:200,
+                font:"200 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  // Fujifilm — 复古衬线（Playfair Display）+ 富士绿
+  fujifilm:   { color:'#3DAD4A', colorLight:'#2A7A34', weight:700,
+                font:"700 {sz}px 'Playfair Display',Georgia,serif" },
+  // Leica — 优雅细衬线（Cormorant Garamond）+ 徕卡红
+  leica:      { color:'#CC0000', colorLight:'#AA0000', weight:300,
+                font:"300 {sz}px 'Cormorant Garamond','Garamond',Georgia,serif" },
+  // Hasselblad — 经典衬线（Libre Baskerville）+ 哈苏金
+  hasselblad: { color:'#D4A843', colorLight:'#A07A20', weight:700,
+                font:"700 {sz}px 'Libre Baskerville','Baskerville',Georgia,serif" },
+  // Olympus / OM System — 冷银灰 + 中等无衬线
+  olympus:    { color:'#B0B8C0', colorLight:'#555555', weight:400,
+                font:"400 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  // Panasonic — 深靛蓝（比以前的亮蓝更沉稳）
+  panasonic:  { color:'#1A3A8C', colorLight:'#1A3A8C', weight:400,
+                font:"400 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  // Ricoh — 橙红 + 标准无衬线
+  ricoh:      { color:'#E05A1E', colorLight:'#C04010', weight:700,
+                font:"700 {sz}px 'Jost',Arial,sans-serif" },
+  // Pentax — 经典绿（SMC Pentax 绿）
+  pentax:     { color:'#3A8C3A', colorLight:'#2A6A2A', weight:700,
+                font:"700 {sz}px 'Barlow Condensed','Arial Narrow',sans-serif" },
+  // Apple — 极细系统字 + 中性灰
+  apple:      { color:'#C0C0C0', colorLight:'#555555', weight:200,
+                font:"200 {sz}px -apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif" },
+  // DJI — 深灰银（科技感，去掉之前的蓝色）
+  dji:        { color:'#A0A8B0', colorLight:'#555555', weight:700,
+                font:"700 {sz}px 'Barlow Condensed','Inter','Arial Narrow',sans-serif" },
+  // Sigma — 中性冷灰
+  sigma:      { color:'#888888', colorLight:'#555555', weight:400,
+                font:"400 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  // Zeiss — 蓝灰（保留，但更沉稳）
+  zeiss:      { color:'#3A6080', colorLight:'#2A4860', weight:700,
+                font:"700 {sz}px 'Libre Baskerville',Georgia,serif" },
+  // GoPro — 活力蓝
+  gopro:      { color:'#00ADEF', colorLight:'#0080C0', weight:700,
+                font:"700 {sz}px 'Barlow Condensed','Inter',sans-serif" },
 };
 
 // 浅色主题集合（品牌色自动降级为深灰）
@@ -288,20 +321,26 @@ const LIGHT_THEMES = new Set(['cream','gold','silver','white']);
 function getBrandStyle(camera, themeName) {
   if (!camera) return null;
   const lower = camera.toLowerCase();
-  for (const [key, style] of Object.entries(BRAND_STYLES)) {
+  const isLight = LIGHT_THEMES.has(themeName);
+  for (const [key, s] of Object.entries(BRAND_STYLES)) {
     if (lower.startsWith(key)) {
-      // 浅色主题下，Sony/Apple/Sigma 等浅色品牌色降级为深灰
-      if (LIGHT_THEMES.has(themeName)) {
-        const r = parseInt(style.color.slice(1,3),16);
-        const g = parseInt(style.color.slice(3,5),16);
-        const b = parseInt(style.color.slice(5,7),16);
-        const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
-        if (luminance > 0.55) return { color:'#555555', weight: style.weight };
+      // 亮度判断：浅色主题下使用 colorLight
+      let color = isLight ? (s.colorLight || s.color) : s.color;
+      // 额外保险：若仍然太亮（亮度>0.55）则降为深灰
+      if (isLight) {
+        const r=parseInt(color.slice(1,3),16), g=parseInt(color.slice(3,5),16), b=parseInt(color.slice(5,7),16);
+        if ((0.299*r+0.587*g+0.114*b)/255 > 0.55) color = '#555555';
       }
-      return style;
+      return { color, weight:s.weight, fontTpl:s.font };
     }
   }
   return null;
+}
+
+// 生成品牌名专用字体字符串，{sz} 替换为实际像素值
+function brandFont(style, size) {
+  if (!style || !style.fontTpl) return fontStr(size, style ? style.weight : 700);
+  return style.fontTpl.replace('{sz}', Math.round(size));
 }
 
 /* ══════════════════════════════════════════════════════
@@ -464,58 +503,69 @@ function _render() {
   const img = S.img;
   const e = S.exif, th = THEMES[S.theme], f = S.fields;
   const W = img.naturalWidth, H = img.naturalHeight;
-  const B = Math.max(W, H) * 0.018 * (S.fontSize / 100);
+  // B：基准字号，以短边为参照（横竖构图均匀），barSize 作倍率
+  const SHORT = Math.min(W, H);
+  const B = SHORT * 0.028 * (S.fontSize / 100);
   const barR = S.barSize / 100;
-  const pad2 = Math.round(W * 0.025); // 四边留白 / 拍立得用
 
-  // 画布尺寸因样式而异
+  // 各样式独立比例计算
+  // 白边：以短边的 3% 为基准
+  const pad = Math.round(SHORT * 0.03);
+
   let CW = W, TH = H;
-  if (S.style === 'polaroid') {
-    CW = W + pad2*2;
-    TH = H + pad2 + Math.round(H*barR) + pad2;
-  } else if (S.style === 'film') {
-    TH = H + Math.round(H*barR);
+  let imgX = 0, imgY = 0;
+
+  if (S.style === 'film') {
+    // 胶片：底部扩展，高度 = 短边 * barR * 0.55（最小 B*4）
+    const bH = Math.max(Math.round(SHORT * barR * 0.55), Math.round(B * 4));
+    TH = H + bH;
+
+  } else if (S.style === 'polaroid') {
+    // 拍立得：四边白边 pad，底部多留 barR*0.6
+    const botH = Math.max(Math.round(SHORT * barR * 0.6), Math.round(B * 4.5));
+    CW = W + pad*2;
+    TH = H + pad + botH + pad;
+    imgX = pad; imgY = pad;
+
   } else if (S.style === 'border') {
-    // 四边留白：上方信息区 + 四边白边 + 下方参数区
-    const topH  = Math.round(H * barR * 0.7);
-    const botH  = Math.round(H * barR);
-    CW = W + pad2*2;
-    TH = H + pad2 + topH + pad2 + botH;
+    // 四边留白：上区 B*3.5，下区 B*4.5，四边 pad
+    const topH = Math.max(Math.round(SHORT * barR * 0.38), Math.round(B * 3.5));
+    const botH = Math.max(Math.round(SHORT * barR * 0.5),  Math.round(B * 4.5));
+    CW = W + pad*2;
+    TH = H + pad + topH + pad + botH;
+    imgX = pad; imgY = pad + topH + pad;
+
   } else if (S.style === 'brand') {
-    // 品牌上置：上方扩展一条
-    TH = H + Math.round(H * barR * 0.75);
+    // 品牌上置：顶部区至少 B*5（够放大字+副标题）
+    const topH = Math.max(Math.round(SHORT * barR * 0.55), Math.round(B * 5));
+    TH = H + topH;
+    imgX = 0; imgY = topH;
+
   } else if (S.style === 'params') {
-    // 参数分列：上方信息区 + 四边白边 + 下方分列参数区
-    const topH = Math.round(H * barR * 0.6);
-    const botH = Math.round(H * barR * 1.1);
-    CW = W + pad2*2;
-    TH = H + pad2 + topH + pad2 + botH;
+    // 参数分列：上区 B*3.5，下区至少 B*6（数值大字+单位小字要有呼吸感）
+    const topH = Math.max(Math.round(SHORT * barR * 0.38), Math.round(B * 3.5));
+    const botH = Math.max(Math.round(SHORT * barR * 0.65), Math.round(B * 6));
+    CW = W + pad*2;
+    TH = H + pad + topH + pad + botH;
+    imgX = pad; imgY = pad + topH + pad;
   }
   // gradient：不扩展画布
 
   cv.width = CW; cv.height = TH;
 
-  // 背景填充（需要背景的样式）
   if (['polaroid','border','brand','params'].includes(S.style)) {
     ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, CW, TH);
   }
 
-  // 照片绘制位置
-  let imgX = 0, imgY = 0;
-  if (S.style === 'polaroid') { imgX = pad2; imgY = pad2; }
-  if (S.style === 'border')   { imgX = pad2; imgY = pad2 + Math.round(H*barR*0.7); }
-  if (S.style === 'brand')    { imgX = 0;    imgY = Math.round(H*barR*0.75); }
-  if (S.style === 'params')   { imgX = pad2; imgY = pad2 + Math.round(H*barR*0.6); }
-
   ctx.drawImage(img, imgX, imgY, W, H);
 
-  if (S.style === 'film')     drawFilm(ctx, W, H, TH, CW, th, e, f, B);
-  if (S.style === 'gradient') drawGradient(ctx, W, H, th, e, f, B);
-  if (S.style === 'polaroid') drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, pad2, pad2);
-  if (S.style === 'border')   drawBorder(ctx, W, H, CW, TH, th, e, f, B, pad2);
-  if (S.style === 'brand')    drawBrand(ctx, W, H, CW, TH, th, e, f, B);
-  if (S.style === 'params')   drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, pad2);
+  if (S.style === 'film')     drawFilm(ctx, W, H, TH, CW, th, e, f, B, SHORT, barR);
+  if (S.style === 'gradient') drawGradient(ctx, W, H, th, e, f, B, SHORT, barR);
+  if (S.style === 'polaroid') drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, SHORT, barR, pad);
+  if (S.style === 'border')   drawBorder(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad);
+  if (S.style === 'brand')    drawBrand(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR);
+  if (S.style === 'params')   drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad);
 
   document.getElementById('cvEmpty').style.display = 'none';
   document.getElementById('cvWrap').style.display  = 'block';
@@ -524,9 +574,9 @@ function _render() {
 const render = debounce(_render, 60);
 
 /* ══════════════════════════════════════════════════════
-   绘制：胶片边框（两栏式 + 品牌色）
+   绘制：胶片边框（两栏式 + 品牌字体/品牌色）
 ══════════════════════════════════════════════════════ */
-function drawFilm(ctx, W, H, TH, CW, th, e, f, B) {
+function drawFilm(ctx, W, H, TH, CW, th, e, f, B, SHORT, barR) {
   const bH = TH-H, bY = H, pad = W*0.04;
   ctx.fillStyle = th.bg; ctx.fillRect(0, bY, CW, bH);
   ctx.fillStyle = th.accent; ctx.fillRect(0, bY, CW, 1.5);
@@ -541,7 +591,9 @@ function drawFilm(ctx, W, H, TH, CW, th, e, f, B) {
     const parts = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
-    ctx.font = fontStr(B*1.45, brandWeight); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
+
+    ctx.font = brandFont(brand, B*1.45);
+    ctx.fillStyle = brandColor; ctx.textAlign = 'left';
     if (modelTxt) {
       ctx.fillText(brandTxt, xL, midY - B*0.55);
       ctx.font = fontStr(B*0.82, 300); ctx.fillStyle = th.sub;
@@ -549,7 +601,7 @@ function drawFilm(ctx, W, H, TH, CW, th, e, f, B) {
     } else {
       ctx.fillText(brandTxt, xL, midY);
     }
-    ctx.font = fontStr(B*1.45, brandWeight);
+    ctx.font = brandFont(brand, B*1.45);
     xL += ctx.measureText(brandTxt).width + B*1.6;
   }
   if (f.params && (e.shutter || e.aperture || e.iso)) {
@@ -579,7 +631,7 @@ function drawFilm(ctx, W, H, TH, CW, th, e, f, B) {
 /* ══════════════════════════════════════════════════════
    绘制：渐变叠加
 ══════════════════════════════════════════════════════ */
-function drawGradient(ctx, W, H, th, e, f, B) {
+function drawGradient(ctx, W, H, th, e, f, B, SHORT, barR) {
   const gradH = Math.round(H*(S.barSize/100)*1.8);
   const gradY = H - gradH;
   const pad   = W*0.04;
@@ -595,13 +647,12 @@ function drawGradient(ctx, W, H, th, e, f, B) {
   const botY = H - gradH*0.28, topY = H - gradH*0.58;
 
   if (f.camera && e.camera) {
-    const brand = getBrandStyle(e.camera, 'dark'); // 渐变背景始终按深色处理
+    const brand = getBrandStyle(e.camera, 'dark');
     const brandColor  = brand ? brand.color : accentC;
-    const brandWeight = brand ? brand.weight : 700;
     const parts = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
-    ctx.font = fontStr(B*1.3, brandWeight); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
+    ctx.font = brandFont(brand, B*1.3); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
     ctx.fillText(brandTxt, xL, botY);
     xL += ctx.measureText(brandTxt).width + B*1.4;
     if (modelTxt) { ctx.font=fontStr(B*0.78,300); ctx.fillStyle=subC; ctx.fillText(modelTxt, pad, topY); }
@@ -624,186 +675,217 @@ function drawGradient(ctx, W, H, th, e, f, B) {
 /* ══════════════════════════════════════════════════════
    绘制：拍立得
 ══════════════════════════════════════════════════════ */
-function drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, ox, oy) {
+function drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, SHORT, barR, pad) {
+  const ox = pad, oy = pad;
   const bY = oy+H, bH2 = TH-bY, cx = CW/2;
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
   const lines = [];
   if (f.camera && e.camera) {
     const brand = getBrandStyle(e.camera, S.theme);
-    lines.push({ text:e.camera.toUpperCase(), size:B*1.1, weight:brand?brand.weight:700, color:brand?brand.color:th.logo });
+    lines.push({ text:e.camera.toUpperCase(), font:brandFont(brand, B*1.15), color:brand?brand.color:th.logo });
   }
   if (f.params) {
     const p = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
-    if (p.length) lines.push({ text:p.join('   '), size:B*0.8, weight:300, color:th.sub });
+    if (p.length) lines.push({ text:p.join('   '), font:fontStr(B*0.82,300), color:th.sub });
   }
-  if (f.date && e.date) lines.push({ text:e.date+(e.time?'  '+e.time:''), size:B*0.75, weight:300, color:th.accent });
+  if (f.date && e.date) lines.push({ text:e.date+(e.time?'  '+e.time:''), font:fontStr(B*0.78,300), color:th.accent });
   const sig = S.signature.trim();
-  if (sig) lines.push({ text:sig, size:B*0.75, weight:400, color:th.accent });
+  if (sig) lines.push({ text:sig, font:fontStr(B*0.78,400), color:th.accent });
+
   if (lines.length > 0) {
-    const lineH = B*1.5, totalH = lines.length*lineH;
+    const lineH = B*1.6, totalH = lines.length*lineH;
     const startY = bY + (bH2-totalH)/2 + lineH/2;
-    lines.forEach((ln,i) => { ctx.font=fontStr(ln.size,ln.weight); ctx.fillStyle=ln.color; ctx.fillText(ln.text, cx, startY+i*lineH); });
+    lines.forEach((ln,i) => { ctx.font=ln.font; ctx.fillStyle=ln.color; ctx.fillText(ln.text, cx, startY+i*lineH); });
   }
-  ctx.fillStyle=th.accent; ctx.globalAlpha=0.45; ctx.fillRect(ox, bY, W, 1); ctx.globalAlpha=1;
+  ctx.fillStyle=th.accent; ctx.globalAlpha=0.4; ctx.fillRect(ox, bY, W, 1); ctx.globalAlpha=1;
 }
 
 /* ══════════════════════════════════════════════════════
    绘制：四边留白
-   上方：型号居左 + 竖线 + 品牌名（品牌色）
-   下方：参数 + 日期 + 签名
+   上方居中：型号 | 品牌名（品牌字体/色）
+   下方左右：参数 + 日期/签名
 ══════════════════════════════════════════════════════ */
-function drawBorder(ctx, W, H, CW, TH, th, e, f, B, pad) {
-  const barR  = S.barSize / 100;
-  const topH  = Math.round(H * barR * 0.7);
-  const botH  = Math.round(H * barR);
-  const topY  = pad;          // 上信息区起点
-  const imgY  = topY + topH + pad; // 照片起点（pad 是照片与信息区间距，即左右白边）
-  const botY  = imgY + H + pad;    // 下信息区起点
+function drawBorder(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad) {
+  const topH  = Math.max(Math.round(SHORT * barR * 0.38), Math.round(B * 3.5));
+  const topY  = pad;
+  const imgY  = topY + topH + pad;
+  const botY  = imgY + H + pad;
+  const botH  = TH - botY;
   const cx    = CW / 2;
   const midTop = topY + topH/2;
   const midBot = botY + botH/2;
 
   ctx.textBaseline = 'middle';
 
-  /* ── 上方：型号 | 品牌名 居中 ── */
+  /* ── 上方：型号 | 品牌名 ── */
   if (f.camera && e.camera) {
     const brand = getBrandStyle(e.camera, S.theme);
     const brandColor  = brand ? brand.color  : th.logo;
-    const brandWeight = brand ? brand.weight : 700;
     const parts    = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
 
-    ctx.font = fontStr(B*0.9, 300); ctx.fillStyle = th.sub; ctx.textAlign = 'right';
-    const sepX = cx - B*0.6;
-    if (modelTxt) ctx.fillText(modelTxt, sepX, midTop);
+    // 型号居右（细字）
+    ctx.font = fontStr(B*0.92, 300); ctx.fillStyle = th.sub; ctx.textAlign = 'right';
+    if (modelTxt) ctx.fillText(modelTxt, cx - B*0.8, midTop);
 
-    // 竖线分隔
-    ctx.fillStyle = th.sub; ctx.globalAlpha = 0.4;
-    ctx.fillRect(cx - B*0.15, midTop - B*0.9, 1, B*1.8);
+    // 竖线
+    ctx.fillStyle = th.sub; ctx.globalAlpha = 0.35;
+    ctx.fillRect(cx - B*0.2, midTop - B*1.0, 1, B*2.0);
     ctx.globalAlpha = 1;
 
-    ctx.font = fontStr(B*1.1, brandWeight); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
-    ctx.fillText(brandTxt, cx + B*0.6, midTop);
+    // 品牌名居左（品牌字体）
+    ctx.font = brandFont(brand, B*1.2); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
+    ctx.fillText(brandTxt, cx + B*0.8, midTop);
   }
 
-  /* ── 照片四周细边框（可选装饰） ── */
-  ctx.strokeStyle = th.accent; ctx.lineWidth = 1; ctx.globalAlpha = 0.15;
+  /* ── 照片细边框 ── */
+  ctx.strokeStyle = th.accent; ctx.lineWidth = 1; ctx.globalAlpha = 0.12;
   ctx.strokeRect(pad + 0.5, imgY + 0.5, W - 1, H - 1);
   ctx.globalAlpha = 1;
 
   /* ── 下方：左侧参数 + 右侧日期/签名 ── */
-  let xL = pad + W*0.02;
+  const xL = pad + W*0.015;
+  const xR = pad + W - W*0.015;
+
+  // 左：参数主行 + 镜头副行
   if (f.params && (e.shutter||e.aperture||e.iso)) {
     const ps = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
-    ctx.font=fontStr(B*0.85,400); ctx.fillStyle=th.text; ctx.textAlign='left';
-    ctx.fillText(ps.join('   '), xL, midBot);
+    ctx.font=fontStr(B*0.9,400); ctx.fillStyle=th.text; ctx.textAlign='left';
+    const hasLens = f.lens && e.lens;
+    ctx.fillText(ps.join('   '), xL, hasLens ? midBot - B*0.85 : midBot);
+    if (hasLens) {
+      ctx.font=fontStr(B*0.72,300); ctx.fillStyle=th.sub;
+      ctx.fillText(e.lens, xL, midBot + B*0.85);
+    }
   } else if (f.focal && e.focal) {
-    ctx.font=fontStr(B*0.85,400); ctx.fillStyle=th.accent; ctx.textAlign='left';
+    ctx.font=fontStr(B*0.9,400); ctx.fillStyle=th.accent; ctx.textAlign='left';
     ctx.fillText(e.focal, xL, midBot);
   }
-  if (f.lens && e.lens) {
-    ctx.font=fontStr(B*0.72,300); ctx.fillStyle=th.sub; ctx.textAlign='left';
-    ctx.fillText(e.lens, xL, midBot + B*1.0);
-  }
 
-  let xR = pad + W - W*0.02; ctx.textAlign = 'right';
+  // 右：日期 + 签名
+  ctx.textAlign = 'right';
   const sig = S.signature.trim();
-  if (sig) { ctx.font=fontStr(B*0.78,400); ctx.fillStyle=th.accent; ctx.fillText(sig, xR, f.date&&e.date?midBot+B*0.9:midBot); }
-  if (f.date && e.date) {
-    ctx.font=fontStr(B*0.85,400); ctx.fillStyle=th.text;
-    ctx.fillText(e.date, xR, sig?midBot-B*0.7:midBot);
-    if (e.time && !sig) { ctx.font=fontStr(B*0.72,300); ctx.fillStyle=th.sub; ctx.fillText(e.time, xR, midBot+B*0.9); }
+  const hasDate = f.date && e.date;
+  if (hasDate && sig) {
+    ctx.font=fontStr(B*0.9,400); ctx.fillStyle=th.text;
+    ctx.fillText(e.date, xR, midBot - B*0.85);
+    ctx.font=fontStr(B*0.75,300); ctx.fillStyle=th.accent;
+    ctx.fillText(sig, xR, midBot + B*0.85);
+  } else if (hasDate) {
+    ctx.font=fontStr(B*0.9,400); ctx.fillStyle=th.text;
+    ctx.fillText(e.date, xR, e.time ? midBot - B*0.6 : midBot);
+    if (e.time) { ctx.font=fontStr(B*0.72,300); ctx.fillStyle=th.sub; ctx.fillText(e.time, xR, midBot + B*0.7); }
+  } else if (sig) {
+    ctx.font=fontStr(B*0.82,400); ctx.fillStyle=th.accent;
+    ctx.fillText(sig, xR, midBot);
   }
 }
 
 /* ══════════════════════════════════════════════════════
    绘制：品牌上置
-   上方扩展区：品牌名大字居左，日期居右
-   照片：正常铺满
-   右下角叠字：参数小字
+   顶部宽区：品牌大字（品牌字体）+ 副标题 + 日期
+   照片：铺满
+   右下角：参数叠字（半透明背景衬底提升可读性）
 ══════════════════════════════════════════════════════ */
-function drawBrand(ctx, W, H, CW, TH, th, e, f, B) {
-  const barR = S.barSize / 100;
-  const topH = Math.round(H * barR * 0.75);
-  const imgY = topH;
-  const pad  = W * 0.04;
+function drawBrand(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR) {
+  const topH   = Math.max(Math.round(SHORT * barR * 0.55), Math.round(B * 5));
+  const imgY   = topH;
+  const pad    = W * 0.045;
   const midTop = topH / 2;
 
   ctx.textBaseline = 'middle';
 
-  /* ── 上方区 ── */
-  // 分隔线
-  ctx.fillStyle = th.accent; ctx.globalAlpha = 0.5;
+  /* ── 顶部分隔线 ── */
+  ctx.fillStyle = th.accent; ctx.globalAlpha = 0.4;
   ctx.fillRect(0, topH - 1, W, 1);
   ctx.globalAlpha = 1;
 
+  /* ── 品牌名 + 型号 ── */
   if (f.camera && e.camera) {
     const brand = getBrandStyle(e.camera, S.theme);
-    const brandColor  = brand ? brand.color  : th.logo;
-    const brandWeight = brand ? brand.weight : 700;
-    const parts = e.camera.split(' ');
+    const brandColor = brand ? brand.color : th.logo;
+    const parts    = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
 
-    ctx.font = fontStr(B*1.6, brandWeight); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
-    ctx.fillText(brandTxt, pad, modelTxt ? midTop - B*0.45 : midTop);
+    // 品牌大字
+    ctx.font = brandFont(brand, B*2.0); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
+    ctx.fillText(brandTxt, pad, modelTxt ? midTop - B*0.7 : midTop);
+
+    // 型号副行（细小）
     if (modelTxt) {
-      ctx.font=fontStr(B*0.82,300); ctx.fillStyle=th.sub;
-      ctx.fillText(modelTxt, pad, midTop + B*0.75);
+      ctx.font=fontStr(B*0.85,300); ctx.fillStyle=th.sub;
+      ctx.fillText(modelTxt, pad, midTop + B*0.9);
     }
   }
 
-  // 右上：日期
-  if (f.date && e.date) {
-    ctx.textAlign = 'right';
-    ctx.font=fontStr(B*0.82,300); ctx.fillStyle=th.sub;
+  /* ── 右上：镜头 + 日期 ── */
+  ctx.textAlign = 'right';
+  const hasDate = f.date && e.date;
+  const hasLens = f.lens && e.lens;
+  if (hasDate && hasLens) {
+    ctx.font=fontStr(B*0.78,300); ctx.fillStyle=th.sub;
+    ctx.fillText(e.lens, W-pad, midTop - B*0.7);
+    ctx.font=fontStr(B*0.85,300); ctx.fillStyle=th.sub;
+    ctx.fillText(e.date+(e.time?' '+e.time:''), W-pad, midTop + B*0.55);
+  } else if (hasDate) {
+    ctx.font=fontStr(B*0.85,300); ctx.fillStyle=th.sub;
     ctx.fillText(e.date+(e.time?' '+e.time:''), W-pad, midTop);
+  } else if (hasLens) {
+    ctx.font=fontStr(B*0.78,300); ctx.fillStyle=th.sub;
+    ctx.fillText(e.lens, W-pad, midTop);
   }
 
-  /* ── 照片右下角叠字 ── */
-  const overlayPad = W * 0.03;
-  const lineH = B * 1.35;
-
-  // 收集叠加行
+  /* ── 照片右下角叠字：深色半透明背景 + 白字 ── */
+  const oPad  = W * 0.03;   // 离边距
+  const lineH = B * 1.4;
   const overlayLines = [];
   if (f.params && (e.shutter||e.aperture||e.iso)) {
     const ps = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
-    overlayLines.push({ text:ps.join('  '), size:B*0.78, weight:400, alpha:0.88 });
-  }
-  if (f.lens && e.lens) {
-    overlayLines.push({ text:e.lens, size:B*0.68, weight:300, alpha:0.65 });
+    overlayLines.push(ps.join('  '));
   }
   const sig = S.signature.trim();
-  if (sig) overlayLines.push({ text:sig, size:B*0.72, weight:400, alpha:0.82 });
+  if (sig) overlayLines.push(sig);
 
   if (overlayLines.length > 0) {
     const totalH = overlayLines.length * lineH;
-    let yy = imgY + H - overlayPad - totalH + lineH/2;
-    overlayLines.forEach(ln => {
-      ctx.font = fontStr(ln.size, ln.weight);
-      ctx.fillStyle = `rgba(255,255,255,${ln.alpha})`;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(ln.text, W - overlayPad, yy);
-      yy += lineH;
+    // 背景色块
+    const bgPadX = B * 0.9, bgPadY = B * 0.55;
+    ctx.font = fontStr(B*0.82, 400);
+    const maxW = Math.max(...overlayLines.map(t => ctx.measureText(t).width));
+    const bgX = W - oPad - maxW - bgPadX;
+    const bgY = imgY + H - oPad - totalH - bgPadY;
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath();
+    const r = B*0.4;
+    ctx.roundRect
+      ? ctx.roundRect(bgX, bgY, maxW + bgPadX*2, totalH + bgPadY*2, r)
+      : ctx.rect(bgX, bgY, maxW + bgPadX*2, totalH + bgPadY*2);
+    ctx.fill();
+
+    // 文字
+    overlayLines.forEach((txt, i) => {
+      ctx.font = fontStr(B*0.82, 400);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, W - oPad, bgY + bgPadY + lineH*i + lineH/2);
     });
   }
 }
 
 /* ══════════════════════════════════════════════════════
    绘制：参数分列
-   上方：型号居左 + 竖线 + 品牌名（品牌色）
-   下方：每个参数独占一列，数值大字 / 单位小字，竖线分隔
-   底部：签名小字右对齐
+   上方：型号 | 品牌名（品牌字体）居中
+   下方：数值大字 / 单位小字 / 竖线分隔
+   底部右角：签名或日期
 ══════════════════════════════════════════════════════ */
-function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, pad) {
-  const barR = S.barSize / 100;
-  const topH = Math.round(H * barR * 0.6);
-  const botH = Math.round(H * barR * 1.1);
-  const imgY = pad + topH + pad;
-  const botY = imgY + H + pad;
-  const cx   = CW / 2;
+function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad) {
+  const topH  = Math.max(Math.round(SHORT * barR * 0.38), Math.round(B * 3.5));
+  const imgY  = pad + topH + pad;
+  const botY  = imgY + H + pad;
+  const botH  = TH - botY;
+  const cx    = CW / 2;
   const midTop = pad + topH/2;
 
   ctx.textBaseline = 'middle';
@@ -812,29 +894,27 @@ function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, pad) {
   if (f.camera && e.camera) {
     const brand = getBrandStyle(e.camera, S.theme);
     const brandColor  = brand ? brand.color  : th.logo;
-    const brandWeight = brand ? brand.weight : 700;
     const parts    = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
 
     ctx.font=fontStr(B*0.9,300); ctx.fillStyle=th.sub; ctx.textAlign='right';
-    if (modelTxt) ctx.fillText(modelTxt, cx - B*0.6, midTop);
+    if (modelTxt) ctx.fillText(modelTxt, cx - B*0.8, midTop);
 
-    ctx.fillStyle = th.sub; ctx.globalAlpha = 0.35;
-    ctx.fillRect(cx - B*0.15, midTop - B*0.9, 1, B*1.8);
+    ctx.fillStyle = th.sub; ctx.globalAlpha = 0.3;
+    ctx.fillRect(cx - B*0.2, midTop - B*1.0, 1, B*2.0);
     ctx.globalAlpha = 1;
 
-    ctx.font=fontStr(B*1.1,brandWeight); ctx.fillStyle=brandColor; ctx.textAlign='left';
-    ctx.fillText(brandTxt, cx + B*0.6, midTop);
+    ctx.font=brandFont(brand, B*1.15); ctx.fillStyle=brandColor; ctx.textAlign='left';
+    ctx.fillText(brandTxt, cx + B*0.8, midTop);
   }
 
   /* ── 照片细边框 ── */
-  ctx.strokeStyle=th.accent; ctx.lineWidth=1; ctx.globalAlpha=0.12;
+  ctx.strokeStyle=th.accent; ctx.lineWidth=1; ctx.globalAlpha=0.1;
   ctx.strokeRect(pad+0.5, imgY+0.5, W-1, H-1);
   ctx.globalAlpha=1;
 
   /* ── 下方参数分列 ── */
-  // 收集参数列：{ value, unit }
   const cols = [];
   if (f.focal && e.focal) {
     const m = e.focal.match(/^([\d.]+)(mm)$/);
@@ -856,28 +936,27 @@ function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, pad) {
   }
 
   if (cols.length > 0) {
-    const colW  = W / cols.length;
-    const valY  = botY + botH * 0.36;
-    const unitY = botY + botH * 0.70;
-    const valSize  = B * 1.15;
-    const unitSize = B * 0.65;
+    const colW    = W / cols.length;
+    // 数值行：下方区上 40%，单位行：60%
+    const valY    = botY + botH * 0.38;
+    const unitY   = botY + botH * 0.66;
+    const valSize = B * 1.55;   // 大字号撑起仪表盘感
+    const unitSize= B * 0.68;
 
     cols.forEach((col, i) => {
       const colCX = pad + colW * i + colW/2;
 
-      // 竖线分隔（第1列左侧不画）
       if (i > 0) {
-        ctx.strokeStyle=th.sub; ctx.lineWidth=1; ctx.globalAlpha=0.2;
+        ctx.strokeStyle=th.sub; ctx.lineWidth=1; ctx.globalAlpha=0.18;
         ctx.beginPath();
-        ctx.moveTo(pad + colW*i, botY + botH*0.15);
-        ctx.lineTo(pad + colW*i, botY + botH*0.85);
+        ctx.moveTo(pad + colW*i, botY + botH*0.18);
+        ctx.lineTo(pad + colW*i, botY + botH*0.82);
         ctx.stroke();
         ctx.globalAlpha=1;
       }
 
-      ctx.textAlign = 'center';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = fontStr(valSize, 400); ctx.fillStyle = th.text;
-      ctx.textBaseline = 'middle';
       ctx.fillText(col.val, colCX, valY);
 
       ctx.font = fontStr(unitSize, 300); ctx.fillStyle = th.sub;
@@ -885,13 +964,16 @@ function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, pad) {
     });
   }
 
-  // 签名 + 日期（底部右侧，字号极小）
-  const sig = S.signature.trim();
-  const sigY = botY + botH * 0.88;
+  /* ── 底部右角：签名或日期 ── */
+  const sig  = S.signature.trim();
+  const tagY = botY + botH * 0.88;
+  const xR   = pad + W - W*0.015;
   ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
-  const xR = pad + W - W*0.01;
-  if (sig) { ctx.font=fontStr(B*0.62,300); ctx.fillStyle=th.sub; ctx.fillText(sig, xR, sigY); }
-  if (f.date && e.date && !sig) { ctx.font=fontStr(B*0.62,300); ctx.fillStyle=th.sub; ctx.fillText(e.date, xR, sigY); }
+  if (sig) {
+    ctx.font=fontStr(B*0.65,300); ctx.fillStyle=th.sub; ctx.fillText(sig, xR, tagY);
+  } else if (f.date && e.date) {
+    ctx.font=fontStr(B*0.65,300); ctx.fillStyle=th.sub; ctx.fillText(e.date, xR, tagY);
+  }
 }
 
 /* ══════════════════════════════════════════════════════
