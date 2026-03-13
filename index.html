@@ -460,7 +460,11 @@ async function parseExif(file) {
     }
     if (t.FNumber)     d.aperture = `f/${Number(t.FNumber).toFixed(1).replace(/\.0$/,'')}`;
     if (t.ISO)         d.iso      = `ISO ${t.ISO}`;
-    if (t.FocalLength) d.focal    = `${t.FocalLength}mm`;
+    if (t.FocalLength) {
+      const fl = Number(t.FocalLength);
+      // 截断浮点噪声：整数显示整数，否则保留1位小数
+      d.focal = `${fl % 1 === 0 ? fl : parseFloat(fl.toFixed(1))}mm`;
+    }
     if (t.DateTimeOriginal instanceof Date && !isNaN(t.DateTimeOriginal)) {
       const dt = t.DateTimeOriginal;
       d.date = `${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}/${String(dt.getDate()).padStart(2,'0')}`;
@@ -579,52 +583,76 @@ const render = debounce(_render, 60);
 function drawFilm(ctx, W, H, TH, CW, th, e, f, B, SHORT, barR) {
   const bH = TH-H, bY = H, pad = W*0.04;
   ctx.fillStyle = th.bg; ctx.fillRect(0, bY, CW, bH);
-  ctx.fillStyle = th.accent; ctx.fillRect(0, bY, CW, 1.5);
+  // 顶部分隔线
+  ctx.fillStyle = th.accent; ctx.globalAlpha = 0.5; ctx.fillRect(0, bY, CW, 1.5); ctx.globalAlpha = 1;
   ctx.textBaseline = 'middle';
   const midY = bY + bH/2;
+  const rowGap = B * 0.9; // 两行间距
 
+  // ── 左侧：品牌名 + 型号（上下两行），参数行居中对齐 ──
   let xL = pad;
   if (f.camera && e.camera) {
     const brand = getBrandStyle(e.camera, S.theme);
-    const brandColor  = brand ? brand.color  : th.logo;
-    const brandWeight = brand ? brand.weight : 700;
-    const parts = e.camera.split(' ');
+    const brandColor  = brand ? brand.color : th.logo;
+    const parts    = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
 
-    ctx.font = brandFont(brand, B*1.45);
+    ctx.font = brandFont(brand, B*1.4);
     ctx.fillStyle = brandColor; ctx.textAlign = 'left';
     if (modelTxt) {
-      ctx.fillText(brandTxt, xL, midY - B*0.55);
-      ctx.font = fontStr(B*0.82, 300); ctx.fillStyle = th.sub;
-      ctx.fillText(modelTxt, xL, midY + B*0.82);
+      ctx.fillText(brandTxt, xL, midY - rowGap * 0.5);
+      ctx.font = fontStr(B*0.78, 300); ctx.fillStyle = th.sub;
+      ctx.fillText(modelTxt, xL, midY + rowGap * 0.5);
     } else {
       ctx.fillText(brandTxt, xL, midY);
     }
-    ctx.font = brandFont(brand, B*1.45);
-    xL += ctx.measureText(brandTxt).width + B*1.6;
+    // 测量品牌名宽度用于确定参数起始 x
+    ctx.font = brandFont(brand, B*1.4);
+    xL += ctx.measureText(brandTxt).width + B*1.5;
   }
+
+  // 中段：参数 + 焦距（居中垂直）
   if (f.params && (e.shutter || e.aperture || e.iso)) {
     const ps = [e.shutter, e.aperture, e.iso, (f.focal&&e.focal)?e.focal:null].filter(Boolean);
-    ctx.font = fontStr(B*0.88,400); ctx.fillStyle = th.text; ctx.textAlign = 'left';
+    ctx.font = fontStr(B*0.86, 400); ctx.fillStyle = th.text; ctx.textAlign = 'left';
     ctx.fillText(ps.join('  '), xL, midY);
   } else if (f.focal && e.focal) {
-    ctx.font = fontStr(B*0.88,400); ctx.fillStyle = th.accent; ctx.textAlign = 'left';
+    ctx.font = fontStr(B*0.86, 400); ctx.fillStyle = th.accent; ctx.textAlign = 'left';
     ctx.fillText(e.focal, xL, midY);
   }
 
-  let xR = CW - pad; ctx.textAlign = 'right';
-  const sig = S.signature.trim();
-  if (sig) {
-    ctx.font = fontStr(B*0.82,400); ctx.fillStyle = th.accent;
-    ctx.fillText(sig, xR, (e.date||e.time) ? midY+B*0.82 : midY);
+  // ── 右侧：日期 / 时间 / 签名 / 镜头（最多两行）──
+  const xR = CW - pad;
+  ctx.textAlign = 'right';
+  const sig     = S.signature.trim();
+  const hasDate = f.date && e.date;
+  const hasLens = f.lens && e.lens && !hasDate; // 镜头仅在无日期时显示
+
+  // 决定右侧上下行内容
+  let topLine = null, botLine = null;
+  if (hasDate && sig) {
+    topLine = { text: e.date, font: fontStr(B*0.86, 400), color: th.text };
+    botLine = { text: sig,    font: fontStr(B*0.76, 300), color: th.accent };
+  } else if (hasDate && e.time) {
+    topLine = { text: e.date,  font: fontStr(B*0.86, 400), color: th.text };
+    botLine = { text: e.time,  font: fontStr(B*0.74, 300), color: th.sub };
+  } else if (hasDate) {
+    topLine = { text: e.date, font: fontStr(B*0.86, 400), color: th.text };
+  } else if (sig) {
+    topLine = { text: sig, font: fontStr(B*0.82, 400), color: th.accent };
+  } else if (hasLens) {
+    topLine = { text: e.lens, font: fontStr(B*0.76, 300), color: th.sub };
   }
-  if (f.date && (e.date||e.time)) {
-    if (e.date) { ctx.font=fontStr(B*0.88,400); ctx.fillStyle=th.text; ctx.fillText(e.date, xR, sig?midY-B*0.55:midY); }
-    if (e.time && !sig) { ctx.font=fontStr(B*0.75,300); ctx.fillStyle=th.sub; ctx.fillText(e.time, xR, midY+B*0.82); }
-  }
-  if (f.lens && e.lens && !f.date) {
-    ctx.font=fontStr(B*0.78,300); ctx.fillStyle=th.sub; ctx.fillText(e.lens, xR, midY);
+
+  if (topLine && botLine) {
+    ctx.font = topLine.font; ctx.fillStyle = topLine.color;
+    ctx.fillText(topLine.text, xR, midY - rowGap * 0.5);
+    ctx.font = botLine.font; ctx.fillStyle = botLine.color;
+    ctx.fillText(botLine.text, xR, midY + rowGap * 0.5);
+  } else if (topLine) {
+    ctx.font = topLine.font; ctx.fillStyle = topLine.color;
+    ctx.fillText(topLine.text, xR, midY);
   }
 }
 
@@ -637,38 +665,59 @@ function drawGradient(ctx, W, H, th, e, f, B, SHORT, barR) {
   const pad   = W*0.04;
   const grad  = ctx.createLinearGradient(0, gradY, 0, H);
   grad.addColorStop(0,   'rgba(0,0,0,0)');
-  grad.addColorStop(0.4, 'rgba(0,0,0,0.35)');
-  grad.addColorStop(1,   'rgba(0,0,0,0.72)');
+  grad.addColorStop(0.4, 'rgba(0,0,0,0.38)');
+  grad.addColorStop(1,   'rgba(0,0,0,0.75)');
   ctx.fillStyle = grad; ctx.fillRect(0, gradY, W, gradH);
 
-  const textC = 'rgba(255,255,255,0.95)', subC = 'rgba(255,255,255,0.60)', accentC = 'rgba(255,255,255,0.85)';
+  const textC   = 'rgba(255,255,255,0.95)';
+  const subC    = 'rgba(255,255,255,0.58)';
+  const accentC = 'rgba(255,255,255,0.85)';
   ctx.textBaseline = 'middle';
-  let xL = pad;
-  const botY = H - gradH*0.28, topY = H - gradH*0.58;
 
+  // 两行垂直锚点：botY 主行，topY 副行（紧挨在上方，间距 B*1.0）
+  const botY = H - gradH * 0.26;
+  const topY = botY - B * 1.05;
+
+  // ── 左侧：品牌名（主行）+ 型号（副行，紧靠上方）──
+  let xL = pad;
   if (f.camera && e.camera) {
     const brand = getBrandStyle(e.camera, 'dark');
-    const brandColor  = brand ? brand.color : accentC;
-    const parts = e.camera.split(' ');
+    const brandColor = brand ? brand.color : accentC;
+    const parts    = e.camera.split(' ');
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
+
     ctx.font = brandFont(brand, B*1.3); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
     ctx.fillText(brandTxt, xL, botY);
-    xL += ctx.measureText(brandTxt).width + B*1.4;
-    if (modelTxt) { ctx.font=fontStr(B*0.78,300); ctx.fillStyle=subC; ctx.fillText(modelTxt, pad, topY); }
+    xL += ctx.measureText(brandTxt).width + B*1.3;
+
+    // 型号副行：在品牌名正上方，左对齐到 pad
+    if (modelTxt) {
+      ctx.font = fontStr(B*0.76, 300); ctx.fillStyle = subC; ctx.textAlign = 'left';
+      ctx.fillText(modelTxt, pad, topY);
+    }
   }
+
+  // 参数行：紧跟品牌名右侧，同 botY
   if (f.params && (e.shutter||e.aperture||e.iso)) {
-    const ps = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
-    ctx.font=fontStr(B*0.82,400); ctx.fillStyle=textC; ctx.textAlign='left';
+    const ps = [e.shutter, e.aperture, e.iso, (f.focal&&e.focal)?e.focal:null].filter(Boolean);
+    ctx.font = fontStr(B*0.82, 400); ctx.fillStyle = textC; ctx.textAlign = 'left';
     ctx.fillText(ps.join('  '), xL, botY);
   }
 
-  let xR = W-pad; ctx.textAlign = 'right';
-  const sig = S.signature.trim();
-  if (sig) { ctx.font=fontStr(B*0.82,400); ctx.fillStyle=accentC; ctx.fillText(sig, xR, f.date&&e.date?topY:botY); }
-  if (f.date && e.date) {
-    ctx.font=fontStr(B*0.82,400); ctx.fillStyle=textC;
+  // ── 右侧：签名（副行）+ 日期（主行）──
+  const xR = W - pad;
+  ctx.textAlign = 'right';
+  const sig     = S.signature.trim();
+  const hasDate = f.date && e.date;
+  if (hasDate && sig) {
+    ctx.font = fontStr(B*0.76, 300); ctx.fillStyle = accentC; ctx.fillText(sig,    xR, topY);
+    ctx.font = fontStr(B*0.82, 400); ctx.fillStyle = textC;   ctx.fillText(e.date+(e.time?'  '+e.time:''), xR, botY);
+  } else if (hasDate) {
+    ctx.font = fontStr(B*0.82, 400); ctx.fillStyle = textC;
     ctx.fillText(e.date+(e.time?'  '+e.time:''), xR, botY);
+  } else if (sig) {
+    ctx.font = fontStr(B*0.82, 400); ctx.fillStyle = accentC; ctx.fillText(sig, xR, botY);
   }
 }
 
@@ -679,23 +728,34 @@ function drawPolaroid(ctx, W, H, TH, CW, th, e, f, B, SHORT, barR, pad) {
   const ox = pad, oy = pad;
   const bY = oy+H, bH2 = TH-bY, cx = CW/2;
   ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+
+  // 收集行：品牌名和型号拆开，各占一行（与其他样式一致）
   const lines = [];
   if (f.camera && e.camera) {
-    const brand = getBrandStyle(e.camera, S.theme);
-    lines.push({ text:e.camera.toUpperCase(), font:brandFont(brand, B*1.15), color:brand?brand.color:th.logo });
+    const brand  = getBrandStyle(e.camera, S.theme);
+    const parts  = e.camera.split(' ');
+    const brandTxt = parts[0].toUpperCase();
+    const modelTxt = parts.slice(1).join(' ');
+    lines.push({ text: brandTxt, font: brandFont(brand, B*1.2), color: brand ? brand.color : th.logo });
+    if (modelTxt) lines.push({ text: modelTxt, font: fontStr(B*0.78, 300), color: th.sub });
   }
   if (f.params) {
-    const p = [e.shutter,e.aperture,e.iso,(f.focal&&e.focal)?e.focal:null].filter(Boolean);
-    if (p.length) lines.push({ text:p.join('   '), font:fontStr(B*0.82,300), color:th.sub });
+    const p = [e.shutter, e.aperture, e.iso, (f.focal&&e.focal)?e.focal:null].filter(Boolean);
+    if (p.length) lines.push({ text: p.join('   '), font: fontStr(B*0.80, 300), color: th.sub });
   }
-  if (f.date && e.date) lines.push({ text:e.date+(e.time?'  '+e.time:''), font:fontStr(B*0.78,300), color:th.accent });
+  if (f.date && e.date) lines.push({ text: e.date+(e.time?'  '+e.time:''), font: fontStr(B*0.76, 300), color: th.accent });
   const sig = S.signature.trim();
-  if (sig) lines.push({ text:sig, font:fontStr(B*0.78,400), color:th.accent });
+  if (sig) lines.push({ text: sig, font: fontStr(B*0.76, 400), color: th.accent });
 
   if (lines.length > 0) {
-    const lineH = B*1.6, totalH = lines.length*lineH;
-    const startY = bY + (bH2-totalH)/2 + lineH/2;
-    lines.forEach((ln,i) => { ctx.font=ln.font; ctx.fillStyle=ln.color; ctx.fillText(ln.text, cx, startY+i*lineH); });
+    // 行间距：确保 totalH ≤ bH2*0.82，自动收紧
+    let lineH = lines.length >= 5 ? B*1.18 : lines.length === 4 ? B*1.26 : lines.length === 3 ? B*1.36 : B*1.44;
+    const maxTotal = bH2 * 0.80;
+    if (lines.length * lineH > maxTotal) lineH = maxTotal / lines.length;
+    const totalH = lines.length * lineH;
+    // 垂直居中略偏上
+    const startY = bY + (bH2 - totalH) / 2 + lineH / 2 - bH2 * 0.05;
+    lines.forEach((ln, i) => { ctx.font=ln.font; ctx.fillStyle=ln.color; ctx.fillText(ln.text, cx, startY+i*lineH); });
   }
   ctx.fillStyle=th.accent; ctx.globalAlpha=0.4; ctx.fillRect(ox, bY, W, 1); ctx.globalAlpha=1;
 }
@@ -739,9 +799,9 @@ function drawBorder(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad) {
     ctx.fillText(brandTxt, cx + B*0.8, midTop);
   }
 
-  /* ── 照片细边框 ── */
-  ctx.strokeStyle = th.accent; ctx.lineWidth = 1; ctx.globalAlpha = 0.12;
-  ctx.strokeRect(pad + 0.5, imgY + 0.5, W - 1, H - 1);
+  /* ── 照片内嵌细边框（画在照片内侧，不越出白边）── */
+  ctx.strokeStyle = th.accent; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.10;
+  ctx.strokeRect(imgY + 0.75, imgY + 0.75, W - 1.5, H - 1.5);
   ctx.globalAlpha = 1;
 
   /* ── 下方：左侧参数 + 右侧日期/签名 ── */
@@ -809,14 +869,16 @@ function drawBrand(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR) {
     const brandTxt = parts[0].toUpperCase();
     const modelTxt = parts.slice(1).join(' ');
 
-    // 品牌大字
-    ctx.font = brandFont(brand, B*2.0); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
-    ctx.fillText(brandTxt, pad, modelTxt ? midTop - B*0.7 : midTop);
+    const rowGap = B * 0.88; // 品牌行与型号行间距
+    // 有型号时，品牌+型号整体视觉居中：两行重心在 midTop
+    const brandY = modelTxt ? midTop - rowGap * 0.48 : midTop;
+    const modelY = midTop + rowGap * 0.72;
 
-    // 型号副行（细小）
+    ctx.font = brandFont(brand, B*2.0); ctx.fillStyle = brandColor; ctx.textAlign = 'left';
+    ctx.fillText(brandTxt, pad, brandY);
     if (modelTxt) {
-      ctx.font=fontStr(B*0.85,300); ctx.fillStyle=th.sub;
-      ctx.fillText(modelTxt, pad, midTop + B*0.9);
+      ctx.font = fontStr(B*0.82, 300); ctx.fillStyle = th.sub;
+      ctx.fillText(modelTxt, pad, modelY);
     }
   }
 
@@ -909,9 +971,9 @@ function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad) {
     ctx.fillText(brandTxt, cx + B*0.8, midTop);
   }
 
-  /* ── 照片细边框 ── */
-  ctx.strokeStyle=th.accent; ctx.lineWidth=1; ctx.globalAlpha=0.1;
-  ctx.strokeRect(pad+0.5, imgY+0.5, W-1, H-1);
+  /* ── 照片内嵌细边框 ── */
+  ctx.strokeStyle=th.accent; ctx.lineWidth=1.5; ctx.globalAlpha=0.08;
+  ctx.strokeRect(imgY+0.75, imgY+0.75, W-1.5, H-1.5);
   ctx.globalAlpha=1;
 
   /* ── 下方参数分列 ── */
@@ -937,11 +999,11 @@ function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad) {
 
   if (cols.length > 0) {
     const colW    = W / cols.length;
-    // 数值行：下方区上 40%，单位行：60%
-    const valY    = botY + botH * 0.38;
-    const unitY   = botY + botH * 0.66;
-    const valSize = B * 1.55;   // 大字号撑起仪表盘感
-    const unitSize= B * 0.68;
+    // 数值行居上 36%，单位行居下 64%，给大字充分空间
+    const valY    = botY + botH * 0.36;
+    const unitY   = botY + botH * 0.63;
+    const valSize = B * 1.55;
+    const unitSize= B * 0.72;  // 单位字略放大，更清晰
 
     cols.forEach((col, i) => {
       const colCX = pad + colW * i + colW/2;
@@ -949,14 +1011,14 @@ function drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad) {
       if (i > 0) {
         ctx.strokeStyle=th.sub; ctx.lineWidth=1; ctx.globalAlpha=0.18;
         ctx.beginPath();
-        ctx.moveTo(pad + colW*i, botY + botH*0.18);
-        ctx.lineTo(pad + colW*i, botY + botH*0.82);
+        ctx.moveTo(pad + colW*i, botY + botH*0.20);
+        ctx.lineTo(pad + colW*i, botY + botH*0.80);
         ctx.stroke();
         ctx.globalAlpha=1;
       }
 
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = fontStr(valSize, 400); ctx.fillStyle = th.text;
+      ctx.font = fontStr(valSize, 300); ctx.fillStyle = th.text;  // weight 300 更优雅
       ctx.fillText(col.val, colCX, valY);
 
       ctx.font = fontStr(unitSize, 300); ctx.fillStyle = th.sub;
