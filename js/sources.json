@@ -1,0 +1,22 @@
+{
+  "apple": {
+    "source": "https://www.apple.com/",
+    "note": "Official navigation Apple silhouette. Only viewport whitespace removed; original path retained."
+  },
+  "sony": {
+    "source": "https://www.sony.net/",
+    "note": "Official header SONY wordmark. Original paths retained; black/white only."
+  },
+  "canon": {
+    "source": "https://global.canon/01cmn/img/common/logo.svg",
+    "note": "Official Canon wordmark paths extracted, Global text omitted. Original red #CC0000; black/white for contrast."
+  },
+  "pentax": {
+    "source": "https://pentax.eu/cdn/shop/files/dark-logo.svg?v=10704441403078636815",
+    "note": "Official PENTAX wordmark. Duplicate paths removed, geometry unchanged. Original dark #231916; black/white supported."
+  },
+  "nikon": {
+    "source": "https://www.nikon.com/etc.clientlibs/nikoncore/clientlibs/clientlib-site/resources/img/logo.svg",
+    "note": "Complete original square Nikon logo, colors and gradients preserved."
+  }
+}
