@@ -66,7 +66,7 @@ header small{font-size:10px;color:var(--muted);letter-spacing:.18em;text-transfo
 .sl-item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)}
 .sl-item:last-child{border-bottom:none}
 .sl-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px}
-.sl-meta span{color:var(--accent)}
+.sl-meta span:last-child{color:var(--accent)}
 input[type=range]{width:100%;-webkit-appearance:none;height:2px;background:var(--border);border-radius:1px;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .sig-wrap{margin-top:4px}
@@ -158,6 +158,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
         <button class="style-btn"    data-s="brand">   <span class="ico">◈</span>品牌上置</button>
         <button class="style-btn"    data-s="params">  <span class="ico">◧</span>参数分列</button>
         <button class="style-btn"    data-s="gallery"><span class="ico">▤</span>画廊留白</button>
+        <button class="style-btn"    data-s="side">   <span class="ico">▥</span>侧边留白</button>
       </div>
     </div>
 
@@ -196,7 +197,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
     <div class="sec">
       <div class="sec-lbl">参数调整</div>
       <div class="sl-row">
-        <div class="sl-item"><div class="sl-meta">水印区高度 <span id="vBarSize">18%</span></div><input type="range" id="sBarSize" min="10" max="35" value="18"></div>
+        <div class="sl-item"><div class="sl-meta"><span id="barLabel">水印区高度</span> <span id="vBarSize">18%</span></div><input type="range" id="sBarSize" min="10" max="35" value="18"></div>
         <div class="sl-item"><div class="sl-meta">字体大小   <span id="vFontSize">100%</span></div><input type="range" id="sFontSize" min="60" max="160" value="100"></div>
         <div class="sl-item"><div class="sl-meta">输出质量   <span id="vQuality">92%</span></div><input type="range" id="sQuality" min="60" max="100" value="92"></div>
       </div>
@@ -279,8 +280,8 @@ const BRAND_STYLES = {
   // Sony — 冷灰白 + 极细 Inter（近似 Helvetica Neue Light）
   sony:       { color:'#E0E0E0', colorLight:'#555555', logoMode:'mono', weight:200,
                 font:"200 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
-  // Fujifilm — 复古衬线（Playfair Display）+ 富士绿
-  fujifilm:   { color:'#3DAD4A', colorLight:'#2A7A34', weight:700,
+  // Fujifilm — 复古衬线（Playfair Display）+ 官方红色切口
+  fujifilm:   { color:'#FB0020', colorLight:'#B00016', logoMode:'accent', weight:700,
                 font:"700 {sz}px 'Playfair Display',Georgia,serif" },
   // Leica — 优雅细衬线（Cormorant Garamond）+ 徕卡红
   leica:      { color:'#CC0000', colorLight:'#AA0000', weight:300,
@@ -323,9 +324,10 @@ const LIGHT_THEMES = new Set(['cream','gold','silver','white']);
 function getBrandStyle(camera, themeName) {
   if (!camera) return null;
   const lower = camera.toLowerCase();
+  const normalized = lower.replace(/^fuji\s+photo\s+film\s+co\.,?\s*ltd\.?\s*/i, 'fujifilm ');
   const isLight = LIGHT_THEMES.has(themeName);
   for (const [key, s] of Object.entries(BRAND_STYLES)) {
-    if (lower.startsWith(key)) {
+    if (normalized.startsWith(key)) {
       // 亮度判断：浅色主题下使用 colorLight
       let color = isLight ? (s.colorLight || s.color) : s.color;
       // 额外保险：若仍然太亮（亮度>0.55）则降为深灰
@@ -333,7 +335,7 @@ function getBrandStyle(camera, themeName) {
         const r=parseInt(color.slice(1,3),16), g=parseInt(color.slice(3,5),16), b=parseInt(color.slice(5,7),16);
         if ((0.299*r+0.587*g+0.114*b)/255 > 0.55) color = '#555555';
       }
-      let logoColor = s.logoMode === 'mono' ? (isLight ? '#111111' : '#ffffff') : null;
+      let logoColor = ['mono','accent'].includes(s.logoMode) ? (isLight ? '#111111' : '#ffffff') : null;
       if (key === 'canon') {
         const bg = (THEMES[themeName] || THEMES.dark).bg;
         const lum = c => { const a = c.slice(1).match(/../g).map(x => parseInt(x,16)/255).map(x => x <= .03928 ? x/12.92 : Math.pow((x+.055)/1.055,2.4)); return .2126*a[0]+.7152*a[1]+.0722*a[2]; };
@@ -378,7 +380,7 @@ const THEMES = {
   forest: { bg:'#2d4a3e', text:'#e8f0ec', accent:'#9dc4b0', sub:'rgba(255,255,255,.45)', logo:'#9dc4b0' }
 };
 
-const VALID_STYLES = ['film','gradient','polaroid','border','brand','params','gallery'];
+const VALID_STYLES = ['film','gradient','polaroid','border','brand','params','gallery','side'];
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 const PREVIEW_MAX = 3000;
 
@@ -394,8 +396,13 @@ const FONT_STACK = "'DM Mono',ui-monospace,'Cascadia Code','Source Code Pro',Men
 function fontStr(size, weight) { return `${weight||400} ${size}px ${FONT_STACK}`; }
 function cameraParts(camera) {
   const input = String(camera || '').trim();
-  const company = input.match(/^(NIKON\s+CORPORATION|RICOH\s+IMAGING(?:\s+COMPANY)?(?:,\s*LTD\.?)?|RICOH\s+COMPANY(?:,\s*LTD\.?)?)\s+/i);
-  const inferred = company ? (company[1].toUpperCase().startsWith('NIKON') ? 'NIKON' : 'PENTAX') : '';
+  const company = input.match(/^(NIKON\s+CORPORATION|RICOH\s+IMAGING(?:\s+COMPANY)?(?:,\s*LTD\.?)?|RICOH\s+COMPANY(?:,\s*LTD\.?)?|FUJIFILM(?:\s+CORPORATION)?|FUJI\s+PHOTO\s+FILM\s+CO\.,?\s*LTD\.?)\s+/i);
+  const companyName = company ? company[1].toUpperCase() : '';
+  const inferred = company
+    ? companyName.startsWith('NIKON') ? 'NIKON'
+      : companyName.startsWith('FUJI') || companyName.startsWith('FUJIFILM') ? 'FUJIFILM'
+      : 'PENTAX'
+    : '';
   const raw = company ? input.slice(company[0].length).trim() : input;
   const parts = raw.split(/\s+/).filter(Boolean);
   const hasInferredBrand = inferred && parts[0] && parts[0].toUpperCase() === inferred;
@@ -403,6 +410,51 @@ function cameraParts(camera) {
   return { brand, model: parts.join(' '), text: raw };
 }
 function drawConstrainedText(ctx, text, x, y, maxWidth) { ctx.fillText(text, x, y, Math.max(1, maxWidth)); }
+function updateBarLabel() {
+  const label = document.getElementById('barLabel');
+  if (label) label.textContent = S.style === 'side' ? '侧栏宽度' : '水印区高度';
+}
+
+// 先减小字号，仍然过长时按词或字符换行，避免 Canvas 横向压缩字形。
+function fitSideText(ctx, text, baseSize, weight, maxWidth) {
+  const value = String(text || '').trim();
+  if (!value) return { size: baseSize, lines: [] };
+  const minSize = Math.max(4, baseSize * 0.5);
+  let size = baseSize;
+  ctx.font = fontStr(size, weight);
+  while (size > minSize && ctx.measureText(value).width > maxWidth) {
+    size = Math.max(minSize, size * 0.88);
+    ctx.font = fontStr(size, weight);
+  }
+  if (ctx.measureText(value).width <= maxWidth) return { size, lines: [value] };
+
+  const words = value.split(/\s+/).filter(Boolean);
+  const tokens = [];
+  if (words.length > 1) {
+    words.forEach(word => {
+      if (ctx.measureText(word).width > maxWidth) {
+        Array.from(word).forEach((char, index) =>
+          tokens.push({ value:char, spaceBefore:index === 0 && tokens.length > 0 }));
+      } else {
+        tokens.push({ value:word, spaceBefore:tokens.length > 0 });
+      }
+    });
+  } else {
+    Array.from(value).forEach(char => tokens.push({ value:char, spaceBefore:false }));
+  }
+  const lines = [];
+  let line = '';
+  tokens.forEach(token => {
+    const candidate = line ? `${line}${token.spaceBefore ? ' ' : ''}${token.value}` : token.value;
+    if (line && ctx.measureText(candidate).width > maxWidth) {
+      lines.push(line); line = token.value;
+    } else {
+      line = candidate;
+    }
+  });
+  if (line) lines.push(line);
+  return { size, lines };
+}
 
 function setOverlayTxt(html) { document.getElementById('overlayTxt').innerHTML = html; }
 
@@ -455,6 +507,7 @@ function loadPreset() {
     if (fontSize) { S.fontSize = +fontSize; document.getElementById('sFontSize').value = fontSize; document.getElementById('vFontSize').textContent = fontSize+'%'; }
     if (quality)  { S.quality  = +quality;  document.getElementById('sQuality').value  = quality;  document.getElementById('vQuality').textContent  = quality+'%';  }
     if (signature !== null) { S.signature = signature; document.getElementById('sigInput').value = signature; }
+    updateBarLabel();
   } catch(_) {}
 }
 
@@ -583,12 +636,21 @@ function _render() {
     CW = W + galleryPad * 2;
     TH = H + space * 2;
     imgX = galleryPad; imgY = space;
+  } else if (S.style === 'side') {
+    // 侧边留白：照片保留原比例，右侧信息栏宽度随 barSize 调节。
+    const sidePad = Math.max(1, Math.round(SHORT * 0.03));
+    const sideGap = Math.max(1, Math.round(SHORT * 0.012));
+    const sideRatio = 0.28 + barR * 1.55;
+    const sideW = Math.max(Math.round(SHORT * 0.28), Math.round(SHORT * sideRatio));
+    CW = sidePad + W + sideGap + sideW + sidePad;
+    TH = H + sidePad * 2;
+    imgX = sidePad; imgY = sidePad;
   }
   // gradient：不扩展画布
 
   cv.width = CW; cv.height = TH;
 
-  if (['polaroid','border','brand','params','gallery'].includes(S.style)) {
+  if (['polaroid','border','brand','params','gallery','side'].includes(S.style)) {
     ctx.fillStyle = th.bg;
     ctx.fillRect(0, 0, CW, TH);
   }
@@ -602,6 +664,7 @@ function _render() {
   if (S.style === 'brand')    drawBrand(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR);
   if (S.style === 'params')   drawParamsGrid(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR, pad);
   if (S.style === 'gallery')  drawGallery(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR);
+  if (S.style === 'side')     drawSide(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR);
 
   document.getElementById('cvEmpty').style.display = 'none';
   document.getElementById('cvWrap').style.display  = 'block';
@@ -1166,6 +1229,96 @@ function drawGallery(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR) {
 }
 
 /* ══════════════════════════════════════════════════════
+   绘制：侧边留白
+   左侧原比例照片；右侧窄栏按 Logo / 型号 / 参数 / 日期排列
+══════════════════════════════════════════════════════ */
+function drawSide(ctx, W, H, CW, TH, th, e, f, B, SHORT, barR) {
+  const pad = Math.max(1, Math.round(SHORT * 0.03));
+  const gap = Math.max(1, Math.round(SHORT * 0.012));
+  const sideX = pad + W + gap;
+  const sideW = CW - sideX - pad;
+  const innerPad = Math.max(B * 0.48, sideW * 0.085);
+  const maxWidth = Math.max(1, sideW - innerPad * 2);
+  const sideStyle = f.camera && e.camera ? getBrandStyle(e.camera, S.theme) : null;
+  const camera = cameraParts(e.camera);
+  const brandText = camera.brand.toUpperCase();
+  const blocks = [];
+
+  function addText(text, size, weight, color, gapAfter) {
+    const fitted = fitSideText(ctx, text, size, weight, maxWidth);
+    if (fitted.lines.length) {
+      blocks.push({ kind:'text', lines:fitted.lines, size:fitted.size,
+        weight, color, gapAfter:gapAfter === undefined ? B * 0.28 : gapAfter });
+    }
+  }
+
+  if (f.camera && e.camera) {
+    let logoH = B * (sideStyle && sideStyle.key === 'nikon' ? 2.15 : 1.45);
+    const logoW = measureBrandLogo(sideStyle, logoH);
+    if (logoW > maxWidth) logoH *= maxWidth / logoW;
+    const fallbackWeight = sideStyle ? sideStyle.weight : 700;
+    const fallback = fitSideText(ctx, brandText, logoH, fallbackWeight, maxWidth);
+    const fallbackHeight = fallback.lines.length * fallback.size * 1.22;
+    blocks.push({ kind:'logo', style:sideStyle, text:brandText,
+      height:Math.max(logoH, fallbackHeight), logoHeight:logoH,
+      fallback, fallbackWeight, gapAfter:B * 0.34 });
+    if (camera.model) addText(camera.model, B * 0.88, 400, th.text, B * 0.30);
+  }
+
+  if (f.lens && e.lens) addText(e.lens, B * 0.64, 300, th.sub, B * 0.34);
+
+  const params = [];
+  if (f.focal && e.focal) params.push(e.focal);
+  if (f.params && e.aperture) params.push(e.aperture);
+  if (f.params && e.shutter) params.push(e.shutter);
+  if (f.params && e.iso) params.push(e.iso);
+  if (params.length) addText(params.join('  '), B * 0.68, 400, th.text, B * 0.34);
+
+  if (f.date && (e.date || e.time)) addText([e.date, e.time].filter(Boolean).join('  '), B * 0.65, 300, th.sub, B * 0.30);
+  if (S.signature.trim()) addText(S.signature.trim(), B * 0.62, 300, th.accent, 0);
+
+  ctx.fillStyle = th.bg;
+  ctx.fillRect(sideX, pad, sideW, H);
+  if (!blocks.length) return;
+
+  // 内容以整体为单位垂直居中，长字段先换行再按总高度收紧。
+  const totalHeight = blocks.reduce((sum, block, index) => {
+    const h = block.kind === 'logo' ? block.height : block.lines.length * block.size * 1.22;
+    return sum + h + (index < blocks.length - 1 ? block.gapAfter : 0);
+  }, 0);
+  const available = H * 0.82;
+  const scale = Math.min(1, available / Math.max(1, totalHeight));
+  let cursor = pad + (H - totalHeight * scale) / 2;
+  const centerX = sideX + sideW / 2;
+
+  blocks.forEach((block, index) => {
+    const blockHeight = (block.kind === 'logo' ? block.height : block.lines.length * block.size * 1.22) * scale;
+    if (block.kind === 'logo') {
+      const logoHeight = block.logoHeight * scale;
+      const logoWidth = drawBrandLogo(ctx, block.style, centerX,
+        cursor + blockHeight / 2, logoHeight, 'center');
+      if (!logoWidth) {
+        ctx.fillStyle = block.style ? block.style.color : th.text;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = fontStr(block.fallback.size * scale, block.fallbackWeight);
+        block.fallback.lines.forEach((line, index) => {
+          ctx.fillText(line, centerX,
+            cursor + block.fallback.size * scale * (index + 0.5) * 1.22);
+        });
+      }
+    } else {
+      ctx.font = fontStr(block.size * scale, block.weight);
+      ctx.fillStyle = block.color;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      block.lines.forEach((line, index) => {
+        ctx.fillText(line, centerX, cursor + block.size * scale * (index + 0.5) * 1.22);
+      });
+    }
+    cursor += blockHeight + (index < blocks.length - 1 ? block.gapAfter * scale : 0);
+  });
+}
+
+/* ══════════════════════════════════════════════════════
    文件处理
 ══════════════════════════════════════════════════════ */
 async function handleFile(file) {
@@ -1407,9 +1560,10 @@ document.querySelectorAll('.style-btn').forEach(b=>{
     document.querySelectorAll('.style-btn').forEach(x=>x.classList.remove('on'));
     b.classList.add('on');
     S.style=b.dataset.s;
+    updateBarLabel();
     let hasSavedTheme = false;
     try { hasSavedTheme = !!localStorage.getItem('ef_theme'); } catch(_) {}
-    if (S.style === 'gallery' && !hasSavedTheme) {
+    if (['gallery','side'].includes(S.style) && !hasSavedTheme) {
       S.theme = 'white';
       document.querySelectorAll('.dot').forEach(x=>x.classList.toggle('on', x.dataset.t === 'white'));
     }

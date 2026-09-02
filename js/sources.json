@@ -18,5 +18,10 @@
   "nikon": {
     "source": "https://www.nikon.com/etc.clientlibs/nikoncore/clientlibs/clientlib-site/resources/img/logo.svg",
     "note": "Complete original square Nikon logo, colors and gradients preserved."
+  },
+  "fujifilm": {
+    "source": "https://global.fujifilm.com/themes/custom/fujifilm_com_g2/common/img/fujifilm_corporate_logo.svg",
+    "source_page": "https://global.fujifilm.com/en",
+    "note": "Official FUJIFILM wordmark: first nine original paths extracted; Value from Innovation tagline omitted; geometry and red accent #FB0020 retained. Neutral lettering may switch black/white for background contrast."
   }
 }
