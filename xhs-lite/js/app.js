@@ -15,6 +15,9 @@
   var FONT = 'ui-monospace,"Cascadia Code","Source Code Pro",Menlo,Consolas,monospace';
   var $ = function (id) { return document.getElementById(id); };
   var output = $('out-canvas');
+  function updateViewport(){document.documentElement.style.setProperty('--app-height', (window.visualViewport?window.visualViewport.height:window.innerHeight)+'px');}
+  updateViewport();window.addEventListener('resize',updateViewport);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',updateViewport);
 
   function fontStr(size, weight) { return (weight || 400) + ' ' + Math.max(4, Math.round(size)) + 'px ' + FONT; }
   function setNotice(message, kind) { var el=$('notice'); el.textContent=message || ''; el.className='notice' + (kind ? ' '+kind : ''); }
@@ -100,8 +103,8 @@
   function doExport() {
     if(!S.origImg)return Promise.resolve(false);var btn=$('export'),previous=S.img;btn.disabled=true;btn.textContent='保存中…';setNotice('正在准备原分辨率图片…');var operation;
     try { S.img=S.origImg;if(!_render())throw new Error('图片尺寸无法生成，请换用较小图片');var data=output.toDataURL('image/jpeg',.92);if(!data||data==='data:,')throw new Error('图片导出失败，请换用较小图片');var miniTool=window.xhs&&window.xhs.miniTool;
-      if(!miniTool){var anchor=document.createElement('a');anchor.download=(S.filename||'exif-frame')+'_watermark.jpg';anchor.href=data;document.body.appendChild(anchor);anchor.click();document.body.removeChild(anchor);setNotice('已发起下载，请查看浏览器下载记录','ok');operation=Promise.resolve(true);}
-      else operation=Promise.resolve(miniTool.writeTempFile({data:data})).then(function(result){if(!result||!result.filePath)throw new Error('临时文件写入失败');return miniTool.saveImageToPhotosAlbum({filePath:result.filePath});}).then(function(){setNotice('已保存到相册','ok');btn.textContent='✓ 已保存';return true;});
+      if(!miniTool || typeof miniTool.writeTempFile!=='function' || typeof miniTool.saveImageToPhotosAlbum!=='function')throw new Error('请在小红书小工具中保存到相册');
+      operation=Promise.resolve(miniTool.writeTempFile({data:data})).then(function(result){if(!result||!result.filePath)throw new Error('临时文件写入失败');return miniTool.saveImageToPhotosAlbum({filePath:result.filePath});}).then(function(){setNotice('已保存到相册','ok');btn.textContent='✓ 已保存';return true;});
     } catch(err){setNotice(err.message||'保存失败或已取消','error');btn.textContent='保存失败';operation=Promise.resolve(false);}
     S.img=previous;_render();
     return operation.then(function(result){btn.disabled=false;if(result&&btn.textContent==='保存中…')btn.textContent='✓ 已保存';setTimeout(function(){btn.textContent='保存水印照片';},1600);return result;},function(err){setNotice(err&&err.errMsg?err.errMsg:'保存失败或已取消','error');btn.textContent='保存失败';btn.disabled=false;setTimeout(function(){btn.textContent='保存水印照片';},1600);return false;});
