@@ -23,5 +23,57 @@
     "source": "https://global.fujifilm.com/themes/custom/fujifilm_com_g2/common/img/fujifilm_corporate_logo.svg",
     "source_page": "https://global.fujifilm.com/en",
     "note": "Official FUJIFILM wordmark: first nine original paths extracted; Value from Innovation tagline omitted; geometry and red accent #FB0020 retained. Neutral lettering may switch black/white for background contrast."
+  },
+  "xiaomi": {
+    "source": "https://www.mi.com/global/",
+    "note": "Official Mi glyph paths extracted from header SVG; hover-home shape and orange container omitted. Geometry unchanged, black/white for contrast."
+  },
+  "huawei": {
+    "source": "https://consumer.huawei.com/.resources/huawei-cbg-site-lm-basic/webresources/mkt/etc/designs/huawei-cbg-site/clientlib-campaign-v4/common-v4/images/logo.svg",
+    "note": "Official website SVG geometry retained; neutral fills switch black/white for contrast."
+  },
+  "honor": {
+    "source": "https://www-file.honor.com/content/dam/honor/common/logo/honor-logo-black.svg",
+    "note": "Official website SVG geometry retained; neutral fills switch black/white for contrast."
+  },
+  "oppo": {
+    "source": "https://www.oppo.com/en/",
+    "note": "Official website SVG geometry retained; neutral fills switch black/white for contrast."
+  },
+  "vivo": {
+    "source": "https://www.vivo.com/en/",
+    "note": "Official website SVG geometry retained; neutral fills switch black/white for contrast."
+  },
+  "iqoo": {
+    "source": "https://www.iqoo.com/in/",
+    "note": "Official website SVG geometry retained; neutral fills switch black/white for contrast."
+  },
+  "samsung": {
+    "source": "https://www.samsung.com/us/",
+    "note": "Official website SVG geometry retained; neutral fills switch black/white for contrast."
+  },
+  "motorola": {
+    "source": "https://p4-ofp.static.pub/MOTO/assets/masthead/logo_moto.6676278b2f6d8e48.svg",
+    "note": "Official website SVG geometry retained; neutral fills switch black/white for contrast."
+  },
+  "ricoh": {
+    "source": "https://www.ricoh.com/-/Media/Ricoh/Common/cmn_g_header_footer/img/logo/logo.svg",
+    "note": "Official RICOH wordmark: five original paths retained; corporate tagline and accompanying symbol omitted. Black/white for contrast."
+  },
+  "google": {
+    "source": "https://store.google.com/category/phones",
+    "note": "Official Google Store G silhouette from its SVG mask, rendered monochrome; original path unchanged, gradient bitmap omitted."
+  },
+  "redmi": {
+    "source": "https://www.mi.com/global/",
+    "note": "No standalone official Redmi wordmark was available in the supplied source set; uses the official Xiaomi Mi glyph as the parent-brand mark. EXIF model remains Redmi-prefixed when present."
+  },
+  "oneplus": {
+    "source": "https://www.oneplus.com/hk_en/brand/asset",
+    "note": "Official OnePlus header mark geometry retained; neutral fills switch black/white for contrast."
+  },
+  "realme": {
+    "source": "https://static2.realme.net/static/index.CcrfXNJi.css",
+    "note": "Official realme website mark geometry retained; neutral fills switch black/white for contrast."
   }
 }

@@ -6,7 +6,14 @@
   var BRAND_STYLES = {
     canon:{color:'#c41010',weight:600,logoMode:'mono'}, nikon:{color:'#111',weight:700,logoMode:'original'},
     sony:{color:'#444',weight:300,logoMode:'mono'}, fujifilm:{color:'#b00016',weight:700,logoMode:'accent'},
-    pentax:{color:'#2a6a2a',weight:700,logoMode:'mono'}, apple:{color:'#444',weight:300,logoMode:'mono'}
+    pentax:{color:'#2a6a2a',weight:700,logoMode:'mono'}, apple:{color:'#444',weight:300,logoMode:'mono'},
+    ricoh:{color:'#c04010',weight:700,logoMode:'mono'},
+    xiaomi:{color:'#c44d00',weight:700,logoMode:'mono'}, redmi:{color:'#c44d00',weight:700,logoMode:'mono'},
+    huawei:{color:'#a00822',weight:700,logoMode:'mono'}, honor:{color:'#333',weight:700,logoMode:'mono'},
+    oppo:{color:'#147a42',weight:700,logoMode:'mono'}, vivo:{color:'#324184',weight:700,logoMode:'mono'},
+    iqoo:{color:'#b47700',weight:700,logoMode:'mono'}, oneplus:{color:'#c00410',weight:700,logoMode:'mono'},
+    realme:{color:'#9a7600',weight:700,logoMode:'mono'}, samsung:{color:'#1428a0',weight:700,logoMode:'mono'},
+    google:{color:'#2864c7',weight:500,logoMode:'mono'}, motorola:{color:'#21558c',weight:700,logoMode:'mono'}
   };
   var S = { img:null, origImg:null, exif:{}, filename:'', style:'gallery', theme:'white',
     fields:{camera:true,lens:true,params:true,focal:true,date:true}, barSize:18, fontSize:100, quality:92, signature:'' };
@@ -21,17 +28,58 @@
 
   function fontStr(size, weight) { return (weight || 400) + ' ' + Math.max(4, Math.round(size)) + 'px ' + FONT; }
   function setNotice(message, kind) { var el=$('notice'); el.textContent=message || ''; el.className='notice' + (kind ? ' '+kind : ''); }
+  var BRAND_RULES = [
+    ['pentax',/\bpentax\b/i],['redmi',/\bredmi\b/i],['iqoo',/\biqoo\b/i],['oneplus',/\bone\s*plus\b/i],['realme',/\brealme\b/i],
+    ['xiaomi',/\bxiaomi\b|\bmi\s*phone\b/i],['huawei',/\bhuawei\b/i],['honor',/\bhonor\b/i],['oppo',/\boppo\b/i],['vivo',/\bvivo\b/i],
+    ['samsung',/\bsamsung\b/i],['motorola',/\bmotorola\b/i],['google',/\bgoogle\b|\bpixel\b/i],['apple',/\bapple\b|\biphone\b|\bipad\b|\bipod\b/i],
+    ['fujifilm',/\bfujifilm\b|\bfuji\s+photo\s+film\b/i],['nikon',/\bnikon\b/i],['canon',/\bcanon\b/i],['sony',/\bsony\b/i],['ricoh',/\bricoh\b/i],
+    ['leica',/\bleica\b/i],['hasselblad',/\bhasselblad\b/i],['olympus',/\bolympus\b|\bom\s*system\b/i],['panasonic',/\bpanasonic\b/i],['dji',/\bdji\b/i],['sigma',/\bsigma\b/i],['zeiss',/\bzeiss\b/i],['gopro',/\bgopro\b/i]
+  ];
+  var BRAND_LABELS = {fujifilm:'FUJIFILM',oneplus:'OnePlus',iqoo:'iQOO'};
+  var BRAND_PREFIXES = {
+    canon:/^(?:canon)\s+/i,nikon:/^(?:nikon(?:\s+corporation)?)\s+/i,sony:/^(?:sony)\s+/i,
+    fujifilm:/^(?:fujifilm(?:\s+corporation)?|fuji\s+photo\s+film\s+co\.,?\s*ltd\.?)\s+/i,
+    pentax:/^(?:pentax)\s+/i,apple:/^(?:apple(?:\s+(?:inc|computer)(?:\s+inc\.?)?)?)\s+/i,
+    ricoh:/^(?:ricoh(?:\s+(?:imaging(?:\s+company)?|company))?(?:,?\s*ltd\.?)?)\s+/i,
+    xiaomi:/^(?:xiaomi|mi\s+phone)\s+/i,redmi:/^(?:redmi)\s+/i,huawei:/^(?:huawei)\s+/i,honor:/^(?:honor)\s+/i,
+    oppo:/^(?:oppo)\s+/i,vivo:/^(?:vivo)\s+/i,iqoo:/^(?:iqoo)\s+/i,oneplus:/^(?:one\s*plus)\s+/i,
+    realme:/^(?:realme)\s+/i,samsung:/^(?:samsung(?:\s+electronics)?)\s+/i,google:/^(?:google)\s+/i,
+    motorola:/^(?:motorola(?:\s+mobility)?)\s+/i
+  };
+  function brandKeyFor(make,model) {
+    var makeText=String(make || '').trim(),modelText=String(model || '').trim(),i,key;
+    if (/\bpentax\b/i.test(modelText)) return 'pentax';
+    for (i=0;i<4;i++){key=['redmi','iqoo','oneplus','realme'][i];if(new RegExp('\\b'+(key==='oneplus'?'one\\s*plus':key)+'\\b','i').test(modelText))return key;}
+    if (/\biphone\b|\bipad\b|\bipod\b/i.test(modelText)) return 'apple';
+    if (/\bpixel\b/i.test(modelText)) return 'google';
+    for(i=0;i<BRAND_RULES.length;i++)if(BRAND_RULES[i][1].test(makeText))return BRAND_RULES[i][0];
+    for(i=0;i<BRAND_RULES.length;i++)if(BRAND_RULES[i][1].test(modelText))return BRAND_RULES[i][0];
+    return '';
+  }
+  function cleanCameraModel(model,key) {
+    var value=String(model || '').trim(),prefix=BRAND_PREFIXES[key];
+    var parent=key==='redmi'?'xiaomi':key==='iqoo'?'vivo':(key==='oneplus'||key==='realme')?'oppo':'';
+    if(parent)value=value.replace(BRAND_PREFIXES[parent],'').trim();
+    while(prefix && prefix.test(value))value=value.replace(prefix,'').trim();
+    if(key==='ricoh')value=value.replace(/^(?:imaging\s+company|company)(?:,?\s*ltd\.?)?\s+/i,'').trim();
+    return value;
+  }
+  function cameraLabel(make,model) {
+    var makeText=String(make || '').trim(),modelText=String(model || '').trim(),key=brandKeyFor(makeText,modelText),label;
+    if(key){label=BRAND_LABELS[key] || key.toUpperCase();modelText=cleanCameraModel(modelText,key);return label+(modelText?' '+modelText:'');}
+    if(makeText&&modelText)return modelText.toLowerCase().indexOf(makeText.toLowerCase())===0?modelText:makeText+' '+modelText;
+    return makeText||modelText||'';
+  }
   function cameraParts(value) {
-    var input=String(value || '').trim(), match=input.match(/^(NIKON\s+CORPORATION|RICOH\s+IMAGING(?:\s+COMPANY)?(?:,\s*LTD\.?)?|RICOH\s+COMPANY(?:,\s*LTD\.?)?|FUJIFILM(?:\s+CORPORATION)?|FUJI\s+PHOTO\s+FILM\s+CO\.,?\s*LTD\.?)\s+/i);
-    var company=match ? match[1].toUpperCase() : '', inferred='';
-    if (company.indexOf('NIKON')===0) inferred='NIKON'; else if (company.indexOf('FUJI')===0 || company.indexOf('FUJIFILM')===0) inferred='FUJIFILM'; else if (company) inferred='PENTAX';
-    var raw=match ? input.slice(match[0].length).trim() : input, parts=raw.split(/\s+/).filter(Boolean);
-    var brand=inferred && parts[0] && parts[0].toUpperCase()===inferred ? parts.shift() : (inferred || parts.shift() || '');
-    return {brand:brand,model:parts.join(' '),text:raw};
+    var input=String(value || '').trim(),key,parts;
+    if(!input)return {brand:'',model:'',text:''};
+    key=brandKeyFor('',input);
+    if(key)return {brand:BRAND_LABELS[key] || key.toUpperCase(),model:key==='redmi'?input.replace(BRAND_PREFIXES.xiaomi || /$^/,'').trim():cleanCameraModel(input,key),text:input};
+    parts=input.split(/\s+/).filter(Boolean);return {brand:parts.shift() || '',model:parts.join(' '),text:input};
   }
   function getBrandStyle(camera) {
-    var lower=String(camera || '').toLowerCase().replace(/^fuji\s+photo\s+film\s+co\.,?\s*ltd\.?\s*/i,'fujifilm '), key, parts=cameraParts(camera), inferred=String(parts.brand || '').toLowerCase();
-    for (key in BRAND_STYLES) if (lower.indexOf(key)===0 || inferred===key || (key==='pentax' && lower.indexOf('pentax')>=0)) {
+    var lower=String(camera || '').toLowerCase(),resolvedKey=brandKeyFor('',camera),key,parts=cameraParts(camera),inferred=String(parts.brand || '').toLowerCase();
+    for (key in BRAND_STYLES) if (resolvedKey ? key===resolvedKey : lower.indexOf(key)===0 || inferred===key) {
       var style=BRAND_STYLES[key], out={key:key,color:style.color,weight:style.weight,logoMode:style.logoMode};
       if (S.theme==='white' && key!=='fujifilm' && key!=='nikon') out.color='#222';
       if (S.theme==='black' && key!=='fujifilm' && key!=='nikon') out.color='#fff';
@@ -91,7 +139,7 @@
     blocks.forEach(function(block,index){var h=(block.kind==='logo'?block.height:block.lines.length*block.size*1.22)*scale;if(block.kind==='logo'){var actual=drawBrandLogo(ctx,block.style,center,cursor+h/2,block.logoHeight*scale,'center');if(!actual){ctx.fillStyle=block.style?block.style.color:th.text;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=fontStr(block.fallback.size*scale,block.fallbackWeight);block.fallback.lines.forEach(function(line,n){ctx.fillText(line,center,cursor+block.fallback.size*scale*(n+.5)*1.22);});}}else{ctx.font=fontStr(block.size*scale,block.weight);ctx.fillStyle=block.color;ctx.textAlign='center';ctx.textBaseline='middle';block.lines.forEach(function(line,n){ctx.fillText(line,center,cursor+block.size*scale*(n+.5)*1.22);});}cursor+=h+(index<blocks.length-1?block.gapAfter*scale:0);});
   }
 
-  function parseExif(file) { return exifr.parse(file).then(function (t) { t=t||{};var d={},make=String(t.Make||'').trim(),model=String(t.Model||'').trim(),pentax=/^(ricoh\s+imaging|ricoh\s+company)/i.test(make)&&/pentax/i.test(model);d.camera=make&&model?(pentax?model:(model.toLowerCase().indexOf(make.toLowerCase())===0?model:make+' '+model)):(make||model);d.make=make;d.model=model;d.lens=String(t.LensModel||t.Lens||'').trim();if(t.ExposureTime){var et=Number(t.ExposureTime);d.shutter=et>=1?et+'s':'1/'+Math.round(1/et)+'s';}if(t.FNumber)d.aperture='f/'+Number(t.FNumber).toFixed(1).replace(/\.0$/,'');if(t.ISO)d.iso='ISO '+t.ISO;if(t.FocalLength){var fl=Number(t.FocalLength);d.focal=(fl%1===0?fl:parseFloat(fl.toFixed(1)))+'mm';}var date=t.DateTimeOriginal;if(date instanceof Date&&!isNaN(date.getTime())){d.date=date.getFullYear()+'/'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getDate()).padStart(2,'0');d.time=String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');}else if(date){d.date=String(date).replace(/[: ]/g,'/').slice(0,10);}return d;}); }
+  function parseExif(file) { return exifr.parse(file).then(function (t) { t=t||{};var d={},make=String(t.Make||'').trim(),model=String(t.Model||'').trim();d.camera=cameraLabel(make,model);d.make=make;d.model=model;d.lens=String(t.LensModel||t.Lens||'').trim();if(t.ExposureTime){var et=Number(t.ExposureTime);d.shutter=et>=1?et+'s':'1/'+Math.round(1/et)+'s';}if(t.FNumber)d.aperture='f/'+Number(t.FNumber).toFixed(1).replace(/\.0$/,'');if(t.ISO)d.iso='ISO '+t.ISO;if(t.FocalLength){var fl=Number(t.FocalLength);d.focal=(fl%1===0?fl:parseFloat(fl.toFixed(1)))+'mm';}var date=t.DateTimeOriginal;if(date instanceof Date&&!isNaN(date.getTime())){d.date=date.getFullYear()+'/'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getDate()).padStart(2,'0');d.time=String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');}else if(date){d.date=String(date).replace(/[: ]/g,'/').slice(0,10);}return d;}); }
   function renderExif(exif) { var rows=[['相机',exif.camera],['镜头',exif.lens],['快门',exif.shutter],['光圈',exif.aperture],['ISO',exif.iso],['焦距',exif.focal],['日期',exif.date],['时间',exif.time]].filter(function(row){return row[1];});$('exif').innerHTML=rows.length?rows.map(function(row){return '<div class="exif-row"><span>'+row[0]+'</span><span>'+String(row[1]).replace(/[<>]/g,'')+'</span></div>';}).join(''):'<div class="empty">未读取到 EXIF 信息</div>'; }
 
   var loadId=0;

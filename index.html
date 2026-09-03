@@ -9,7 +9,7 @@
 <title>Exif Frame · 照片水印</title>
 <script src="js/exifr.lite.umd.js"></script>
 <script src="js/heic2any.min.js"></script>
-<script src="js/brand-logos.js"></script>
+<script src="js/brand-logos-80927442.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@300;400;500&family=Inter:wght@200;300;400&family=Barlow+Condensed:wght@600;700&family=Jost:wght@400;500;600&family=Cormorant+Garamond:wght@300;400&family=Playfair+Display:wght@400;700&family=Libre+Baskerville:wght@400;700&display=swap');
 :root{
@@ -308,7 +308,7 @@ const BRAND_STYLES = {
   panasonic:  { color:'#1A3A8C', colorLight:'#1A3A8C', weight:400,
                 font:"400 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
   // Ricoh — 橙红 + 标准无衬线
-  ricoh:      { color:'#E05A1E', colorLight:'#C04010', weight:700,
+  ricoh:      { color:'#E05A1E', colorLight:'#C04010', logoMode:'mono', weight:700,
                 font:"700 {sz}px 'Jost',Arial,sans-serif" },
   // Pentax — 经典绿（SMC Pentax 绿）
   pentax:     { color:'#3A8C3A', colorLight:'#2A6A2A', logoMode:'mono', weight:700,
@@ -316,6 +316,31 @@ const BRAND_STYLES = {
   // Apple — 极细系统字 + 中性灰
   apple:      { color:'#C0C0C0', colorLight:'#555555', logoMode:'mono', weight:200,
                 font:"200 {sz}px -apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif" },
+  // 手机品牌 — Logo 负责品牌识别，型号保留 EXIF 原文（只去重复品牌前缀）
+  xiaomi:     { color:'#FF6900', colorLight:'#C44D00', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  redmi:      { color:'#F56600', colorLight:'#C44D00', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  huawei:     { color:'#CF0A2C', colorLight:'#A00822', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  honor:      { color:'#111111', colorLight:'#333333', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  oppo:       { color:'#1A9B54', colorLight:'#147A42', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  vivo:       { color:'#4155A8', colorLight:'#324184', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  iqoo:       { color:'#F5A623', colorLight:'#B47700', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  oneplus:    { color:'#F50514', colorLight:'#C00410', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  realme:     { color:'#FFC915', colorLight:'#9A7600', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  samsung:    { color:'#1428A0', colorLight:'#1428A0', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  google:     { color:'#4285F4', colorLight:'#2864C7', logoMode:'mono', weight:500,
+                font:"500 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
+  motorola:   { color:'#2B6CB0', colorLight:'#21558C', logoMode:'mono', weight:700,
+                font:"700 {sz}px 'Inter','Helvetica Neue',Arial,sans-serif" },
   // DJI — 深灰银（科技感，去掉之前的蓝色）
   dji:        { color:'#A0A8B0', colorLight:'#555555', weight:700,
                 font:"700 {sz}px 'Barlow Condensed','Inter','Arial Narrow',sans-serif" },
@@ -337,9 +362,10 @@ function getBrandStyle(camera, themeName) {
   if (!camera) return null;
   const lower = camera.toLowerCase();
   const normalized = lower.replace(/^fuji\s+photo\s+film\s+co\.,?\s*ltd\.?\s*/i, 'fujifilm ');
+  const resolvedKey = brandKeyFor('', camera);
   const isLight = LIGHT_THEMES.has(themeName);
   for (const [key, s] of Object.entries(BRAND_STYLES)) {
-    if (normalized.startsWith(key)) {
+    if (resolvedKey ? key === resolvedKey : normalized.startsWith(key)) {
       // 亮度判断：浅色主题下使用 colorLight
       let color = isLight ? (s.colorLight || s.color) : s.color;
       // 额外保险：若仍然太亮（亮度>0.55）则降为深灰
@@ -406,20 +432,86 @@ function debounce(fn, ms) {
 
 const FONT_STACK = "'DM Mono',ui-monospace,'Cascadia Code','Source Code Pro',Menlo,Consolas,monospace";
 function fontStr(size, weight) { return `${weight||400} ${size}px ${FONT_STACK}`; }
+// Keep this table deliberately conservative: a model code by itself is not
+// enough to invent a phone brand. Explicit model names (iPhone, Pixel, Redmi,
+// etc.) are safe signals when the EXIF Make field is missing.
+const BRAND_MATCHERS = [
+  ['pentax', /\bpentax\b/i], ['redmi', /\bredmi\b/i], ['iqoo', /\biqoo\b/i],
+  ['oneplus', /\bone\s*plus\b/i], ['realme', /\brealme\b/i],
+  ['xiaomi', /\bxiaomi\b|\bmi\s*phone\b/i], ['huawei', /\bhuawei\b/i],
+  ['honor', /\bhonor\b/i], ['oppo', /\boppo\b/i], ['vivo', /\bvivo\b/i],
+  ['samsung', /\bsamsung\b/i], ['motorola', /\bmotorola\b/i],
+  ['google', /\bgoogle\b|\bpixel\b/i], ['apple', /\bapple\b|\biphone\b|\bipad\b|\bipod\b/i],
+  ['fujifilm', /\bfujifilm\b|\bfuji\s+photo\s+film\b/i], ['nikon', /\bnikon\b/i],
+  ['canon', /\bcanon\b/i], ['sony', /\bsony\b/i], ['ricoh', /\bricoh\b/i],
+  ['leica', /\bleica\b/i], ['hasselblad', /\bhasselblad\b/i],
+  ['olympus', /\bolympus\b|\bom\s*system\b/i], ['panasonic', /\bpanasonic\b/i],
+  ['dji', /\bdji\b/i], ['sigma', /\bsigma\b/i], ['zeiss', /\bzeiss\b/i], ['gopro', /\bgopro\b/i]
+];
+const BRAND_LABELS = {
+  fujifilm:'FUJIFILM', oneplus:'OnePlus', iqoo:'iQOO'
+};
+const BRAND_PREFIXES = {
+  canon:/^(?:canon)\s+/i, nikon:/^(?:nikon(?:\s+corporation)?)\s+/i,
+  sony:/^(?:sony)\s+/i, fujifilm:/^(?:fujifilm(?:\s+corporation)?|fuji\s+photo\s+film\s+co\.,?\s*ltd\.?)\s+/i,
+  pentax:/^(?:pentax)\s+/i, apple:/^(?:apple(?:\s+(?:inc|computer)(?:\s+inc\.?)?)?)\s+/i,
+  ricoh:/^(?:ricoh(?:\s+(?:imaging(?:\s+company)?|company))?(?:,?\s*ltd\.?)?)\s+/i,
+  xiaomi:/^(?:xiaomi|mi\s+phone)\s+/i, redmi:/^(?:redmi)\s+/i,
+  huawei:/^(?:huawei)\s+/i, honor:/^(?:honor)\s+/i, oppo:/^(?:oppo)\s+/i,
+  vivo:/^(?:vivo)\s+/i, iqoo:/^(?:iqoo)\s+/i, oneplus:/^(?:one\s*plus)\s+/i,
+  realme:/^(?:realme)\s+/i, samsung:/^(?:samsung(?:\s+electronics)?)\s+/i,
+  google:/^(?:google)\s+/i, motorola:/^(?:motorola(?:\s+mobility)?)\s+/i
+};
+function brandKeyFor(make, model) {
+  const makeText = String(make || '').trim(), modelText = String(model || '').trim();
+  // PENTAX in Model wins over Ricoh's EXIF manufacturer string.
+  if (/\bpentax\b/i.test(modelText)) return 'pentax';
+  // Model sub-brands are more specific than a parent manufacturer (for
+  // example Xiaomi + Redmi Note, or vivo + iQOO).
+  for (const key of ['redmi','iqoo','oneplus','realme']) {
+    if (new RegExp('\\b' + key.replace('oneplus','one\\s*plus') + '\\b','i').test(modelText)) return key;
+  }
+  if (/\biphone\b|\bipad\b|\bipod\b/i.test(modelText)) return 'apple';
+  if (/\bpixel\b/i.test(modelText)) return 'google';
+  // Make is the primary source for ordinary cameras and phones.
+  for (const [key, re] of BRAND_MATCHERS) if (re.test(makeText)) return key;
+  // With no Make, use only explicit names in Model; never map an opaque code.
+  for (const [key, re] of BRAND_MATCHERS) if (re.test(modelText)) return key;
+  return '';
+}
+function cleanCameraModel(model, key) {
+  let value = String(model || '').trim();
+  const prefix = BRAND_PREFIXES[key];
+  const parent = key === 'redmi' ? 'xiaomi' : key === 'iqoo' ? 'vivo' : (key === 'oneplus' || key === 'realme') ? 'oppo' : '';
+  if (parent) value = value.replace(BRAND_PREFIXES[parent], '').trim();
+  while (prefix && prefix.test(value)) value = value.replace(prefix, '').trim();
+  // Legal manufacturer prefixes can be repeated in camera Model tags.
+  if (key === 'ricoh') value = value.replace(/^(?:imaging\s+company|company)(?:,?\s*ltd\.?)?\s+/i, '').trim();
+  return value;
+}
+function cameraLabel(make, model) {
+  const makeText = String(make || '').trim(), modelText = String(model || '').trim();
+  const key = brandKeyFor(makeText, modelText);
+  if (key) {
+    const label = BRAND_LABELS[key] || key.toUpperCase();
+    const cleaned = cleanCameraModel(modelText, key);
+    return label + (cleaned ? ' ' + cleaned : '');
+  }
+  if (makeText && modelText) return modelText.toLowerCase().startsWith(makeText.toLowerCase()) ? modelText : makeText + ' ' + modelText;
+  return makeText || modelText || '';
+}
 function cameraParts(camera) {
   const input = String(camera || '').trim();
-  const company = input.match(/^(NIKON\s+CORPORATION|RICOH\s+IMAGING(?:\s+COMPANY)?(?:,\s*LTD\.?)?|RICOH\s+COMPANY(?:,\s*LTD\.?)?|FUJIFILM(?:\s+CORPORATION)?|FUJI\s+PHOTO\s+FILM\s+CO\.,?\s*LTD\.?)\s+/i);
-  const companyName = company ? company[1].toUpperCase() : '';
-  const inferred = company
-    ? companyName.startsWith('NIKON') ? 'NIKON'
-      : companyName.startsWith('FUJI') || companyName.startsWith('FUJIFILM') ? 'FUJIFILM'
-      : 'PENTAX'
-    : '';
-  const raw = company ? input.slice(company[0].length).trim() : input;
-  const parts = raw.split(/\s+/).filter(Boolean);
-  const hasInferredBrand = inferred && parts[0] && parts[0].toUpperCase() === inferred;
-  const brand = hasInferredBrand ? parts.shift() : (inferred || parts.shift() || '');
-  return { brand, model: parts.join(' '), text: raw };
+  if (!input) return { brand:'', model:'', text:'' };
+  const key = brandKeyFor('', input);
+  if (key) {
+    const label = BRAND_LABELS[key] || key.toUpperCase();
+    // Redmi uses the Xiaomi Mi glyph, so keep “Redmi” in its model line.
+    const model = key === 'redmi' ? input.replace(BRAND_PREFIXES.xiaomi || /$^/, '').trim() : cleanCameraModel(input, key);
+    return { brand:label, model:model, text:input };
+  }
+  const parts = input.split(/\s+/).filter(Boolean);
+  return { brand:parts.shift() || '', model:parts.join(' '), text:input };
 }
 function drawConstrainedText(ctx, text, x, y, maxWidth) { ctx.fillText(text, x, y, Math.max(1, maxWidth)); }
 function updateBarLabel() {
@@ -532,14 +624,9 @@ async function parseExif(file) {
     const d = {};
     const make  = (t.Make  || '').trim();
     const model = (t.Model || '').trim();
-    if (make && model) {
-      // Pentax bodies are often tagged by Ricoh's EXIF Make; keep the
-      // model's PENTAX prefix so brand matching still selects the Pentax logo.
-      const pentaxMake = /^(ricoh\s+imaging|ricoh\s+company)/i.test(make) && /pentax/i.test(model);
-      d.camera = pentaxMake ? model : (model.toLowerCase().startsWith(make.toLowerCase()) ? model : `${make} ${model}`);
-    } else {
-      d.camera = make || model || '';
-    }
+    // Resolve Make and Model together before rendering. This keeps Ricoh GR
+    // under Ricoh while still recognizing Ricoh-tagged Pentax bodies.
+    d.camera = cameraLabel(make, model);
     d.make = make;
     d.model = model;
     d.lens = (t.LensModel || t.Lens || '').trim();
