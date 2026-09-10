@@ -28,6 +28,25 @@
 
   function fontStr(size, weight) { return (weight || 400) + ' ' + Math.max(4, Math.round(size)) + 'px ' + FONT; }
   function setNotice(message, kind) { var el=$('notice'); el.textContent=message || ''; el.className='notice' + (kind ? ' '+kind : ''); }
+  function isPermissionDenied(error) {
+    var value = String(error && (error.errMsg || error.message || error.errCode || error) || '');
+    return /permission\s+denied|权限(?:被)?拒绝|not\s+authorized|unauthori[sz]ed/i.test(value);
+  }
+  function permissionFailureNotice() {
+    var ua = String(typeof navigator !== 'undefined' && navigator.userAgent || '');
+    if (/iPhone|iPad|iPod/i.test(ua)) return '小红书没有照片权限，请到“设置”→“小红书”→“照片”中选择“完全访问”或“添加照片”，返回后再次点击保存。';
+    if (/Android/i.test(ua)) return '小红书没有照片权限，请到“设置”→“应用”→“小红书”→“权限”→“照片和视频/存储”中选择“允许”，返回后再次点击保存。';
+    return '小红书没有照片权限，请在系统设置中为小红书开启照片访问权限，返回后再次点击保存。';
+  }
+  function exportFailureNotice(error) {
+    if (isPermissionDenied(error)) return permissionFailureNotice();
+    var value = String(error && (error.errMsg || error.message || error) || '');
+    if (/请在小红书小工具中保存到相册/.test(value)) return '请在小红书小工具中保存到相册。';
+    if (/writeTempFile|临时文件|写文件/i.test(value)) return '图片准备失败，请稍后再次点击保存。';
+    if (/saveImageToPhotosAlbum/i.test(value)) return '保存到相册失败，请稍后再次点击保存。';
+    if (/cancel|取消/i.test(value)) return '已取消保存，可再次点击保存。';
+    return '保存失败，请稍后再次点击保存。';
+  }
   var BRAND_RULES = [
     ['pentax',/\bpentax\b/i],['redmi',/\bredmi\b/i],['iqoo',/\biqoo\b/i],['oneplus',/\bone\s*plus\b/i],['realme',/\brealme\b/i],
     ['xiaomi',/\bxiaomi\b|\bmi\s*phone\b/i],['huawei',/\bhuawei\b/i],['honor',/\bhonor\b/i],['oppo',/\boppo\b/i],['vivo',/\bvivo\b/i],
@@ -153,9 +172,9 @@
     try { S.img=S.origImg;if(!_render())throw new Error('图片尺寸无法生成，请换用较小图片');var data=output.toDataURL('image/jpeg',.92);if(!data||data==='data:,')throw new Error('图片导出失败，请换用较小图片');var miniTool=window.xhs&&window.xhs.miniTool;
       if(!miniTool || typeof miniTool.writeTempFile!=='function' || typeof miniTool.saveImageToPhotosAlbum!=='function')throw new Error('请在小红书小工具中保存到相册');
       operation=Promise.resolve(miniTool.writeTempFile({data:data})).then(function(result){if(!result||!result.filePath)throw new Error('临时文件写入失败');return miniTool.saveImageToPhotosAlbum({filePath:result.filePath});}).then(function(){setNotice('已保存到相册','ok');btn.textContent='✓ 已保存';return true;});
-    } catch(err){setNotice(err.message||'保存失败或已取消','error');btn.textContent='保存失败';operation=Promise.resolve(false);}
+    } catch(err){setNotice(exportFailureNotice(err),'error');btn.textContent='保存失败';operation=Promise.resolve(false);}
     S.img=previous;_render();
-    return operation.then(function(result){btn.disabled=false;if(result&&btn.textContent==='保存中…')btn.textContent='✓ 已保存';setTimeout(function(){btn.textContent='保存水印照片';},1600);return result;},function(err){setNotice(err&&err.errMsg?err.errMsg:'保存失败或已取消','error');btn.textContent='保存失败';btn.disabled=false;setTimeout(function(){btn.textContent='保存水印照片';},1600);return false;});
+    return operation.then(function(result){btn.disabled=false;if(result&&btn.textContent==='保存中…')btn.textContent='✓ 已保存';setTimeout(function(){btn.textContent='保存水印照片';},1600);return result;},function(err){setNotice(exportFailureNotice(err),'error');btn.textContent='保存失败';btn.disabled=false;setTimeout(function(){btn.textContent='保存水印照片';},1600);return false;});
   }
 
   function openCrop(){if(!S.img)return;$('cropModal').className='crop-modal open';setTimeout(function(){var stage=document.querySelector('.crop-stage'),cv=$('crop-canvas'),sc=Math.min((stage.clientWidth-30)/S.img.naturalWidth,(stage.clientHeight-30)/S.img.naturalHeight,1);CROP.scale=sc;CROP.dW=Math.max(1,Math.round(S.img.naturalWidth*sc));CROP.dH=Math.max(1,Math.round(S.img.naturalHeight*sc));cv.width=CROP.dW;cv.height=CROP.dH;resetCrop();drawCrop();},0);}
